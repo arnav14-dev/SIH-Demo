@@ -1,3 +1,5 @@
+ml_service/model/rf_full_pipeline_label.joblib
+
 # ───── Logs ─────
 logs
 *.log
