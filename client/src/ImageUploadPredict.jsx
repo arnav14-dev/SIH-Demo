@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 
 export function ImageUploadPredict() {
   const [selectedFile, setSelectedFile] = useState(null);
-  const [prediction, setPrediction] = useState('');
+  const [result, setResult] = useState(null); // store whole response object
   const [loading, setLoading] = useState(false);
 
   const handleFileChange = (e) => {
     setSelectedFile(e.target.files[0]);
-    setPrediction('');
+    setResult(null);  // Clear previous result on new file
   };
 
   const handleSubmit = async (e) => {
@@ -16,7 +16,6 @@ export function ImageUploadPredict() {
       alert('Please select an image file');
       return;
     }
-
     setLoading(true);
     const formData = new FormData();
     formData.append('file', selectedFile);
@@ -26,11 +25,12 @@ export function ImageUploadPredict() {
         method: 'POST',
         body: formData,
       });
+
       if (!response.ok) {
         throw new Error(`Error: ${response.statusText}`);
       }
       const data = await response.json();
-      setPrediction(data.prediction);
+      setResult(data);  // Store the complete response object
     } catch (err) {
       alert(`Prediction failed: ${err.message}`);
     } finally {
@@ -48,9 +48,14 @@ export function ImageUploadPredict() {
           {loading ? 'Predicting...' : 'Predict'}
         </button>
       </form>
-      {prediction && (
+
+      {result && (
         <div style={{ marginTop: 20 }}>
-          <strong>Prediction: </strong> {prediction}
+          <p><strong>Prediction:</strong> {result.prediction}</p>
+          <p><strong>Crop:</strong> {result.crop}</p>
+          <p><strong>Disease:</strong> {result.disease}</p>
+          <p><strong>Prevention:</strong> {result.prevention || 'No prevention info available'}</p>
+          <p><strong>Info:</strong> {result.info || 'No additional information available'}</p>
         </div>
       )}
     </div>
