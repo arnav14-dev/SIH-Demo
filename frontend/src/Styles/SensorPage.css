@@ -1,7 +1,7 @@
 /* SensorPage.css */
 .sensor-dashboard-container {
     min-height: 100vh;
-    background: linear-gradient(to bottom right, #1f2937, #111827);
+    background: linear-gradient(135deg, #263238 0%, #37474f 100%);
     display: flex;
     align-items: center;
     justify-content: center;

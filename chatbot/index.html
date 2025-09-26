@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AI Chatbot</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:400,600&display=swap" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  body {
+      background: #f7f6f3;
+      font-family: 'Inter', Arial, sans-serif;
+      margin: 0; padding: 0;
+  }
+  .layout-flex {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 98vh;
+  }
+  .sidebar {
+      background: #e2efe4;
+      border-radius: 24px 0 0 24px;
+      padding: 36px 0 0 0;
+      min-width: 220px;
+      max-width: 250px;
+      min-height: 580px;
+      margin: 56px 0 0 0;
+      box-shadow: 0 4px 18px rgba(30,80,51,0.11);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: transform 0.3s;
+  }
+  .sidebar.hidden {
+      transform: translateX(-100%);
+      pointer-events: none;
+      user-select: none;
+  }
+  .history-header {
+      width: 90%;
+      padding: 0 0 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #2e4a35;
+      font-weight: 700;
+      font-size: 1.15rem;
+      border-bottom: 2px solid #258051;
+      margin-bottom: 12px;
+  }
+  .close-btn {
+      background: none;
+      border: none;
+      color: #1a452b;
+      font-size: 1.34rem;
+      cursor: pointer;
+      font-weight: 700;
+      line-height: 1;
+  }
+  .history-list {
+      width: 90%;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex-grow: 1;
+      overflow-y: auto;
+  }
+  .history-item {
+      font-size: 1.02rem;
+      color: #197355;
+      background: #f1f8f4;
+      border-radius: 12px;
+      padding: 10px 13px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: background .14s, color .14s;
+      border: none;
+      text-align: left;
+  }
+  .history-item:hover,
+  .history-item.selected {
+      background: #bce2c9;
+      color: #124d33;
+  }
+  .plus-btn {
+      background: #258051;
+      border: none;
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 20px;
+      padding: 10px 22px;
+      margin: 18px 0 20px 0;
+      cursor: pointer;
+      width: 90%;
+      transition: background 0.15s;
+  }
+  .plus-btn:hover {
+      background: #1e6a3d;
+  }
+  .container {
+      background: #fff;
+      max-width: 500px;
+      min-width: 360px;
+      margin: 56px 0 0 0;
+      border-radius: 24px;
+      box-shadow: 0 4px 24px rgba(40,50,60,0.07), 0 2px 8px rgba(0,0,0,0.027);
+      min-height: 600px;
+      padding-bottom: 24px;
+      position: relative;
+  }
+  .header {
+      padding: 30px 28px 12px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+  }
+  .header-title {
+      font-size: 1.36rem;
+      font-weight: 700;
+      margin: 0;
+      color: #233c2f;
+  }
+  .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+  }
+  .header-btn {
+      background: #218247;
+      border: 2px solid #124d33;
+      border-radius: 10px;
+      color: white;
+      padding: 7px 17px 7px 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.14s;
+  }
+  .header-btn:hover { background: #1e6a3d;}
+  .header-btn svg {
+      width: 18px; height: 18px; fill: #ffe5b2; margin-right:5px;
+  }
+
+  /* Single language button */
+  .lang-btn {
+      background: transparent;
+      border: 1.5px solid #258051;
+      color: #258051;
+      border-radius: 12px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+  }
+  .lang-btn:hover,
+  .lang-btn.active {
+      background: #258051;
+      color: white;
+  }
+
+  /* Dropdown container */
+  .lang-dropdown-container {
+    position: relative;
+    display: inline-block;
+  }
+
+  .lang-dropdown {
+    display: none;
+    position: absolute;
+    top: 110%;
+    left: 0;
+    background: white;
+    border: 1px solid #258051;
+    border-radius: 8px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    width: 160px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 100;
+    font-family: 'Inter', Arial, sans-serif;
+  }
+  .lang-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    color: #258051;
+    border-bottom: 1px solid #eee;
+    user-select: none;
+    transition: background-color 0.3s;
+  }
+  .lang-item:last-child {
+    border-bottom: none;
+  }
+  .lang-item:hover {
+    background-color: #e2efe4;
+  }
+
+  #chatbox {
+      min-height: 310px;
+      max-height: 350px;
+      overflow-y: auto;
+      padding: 2px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-bottom: 13px;
+  }
+  .msg-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 1px;
+  }
+  .msg-row.user { justify-content: flex-end; }
+  .avatar {
+      width: 37px; height: 37px;
+      border-radius: 50%;
+      background: #e2efe4;
+      display: flex;
+      align-items: center; justify-content: center;
+      flex-shrink: 0;
+  }
+  .avatar.bot { background: #fff8e7; }
+  .bubble {
+      max-width: 72%;
+      padding: 13px 18px;
+      border-radius: 17px;
+      font-size: 1rem;
+      line-height: 1.43;
+      margin-bottom: 2px;
+      box-shadow: 0px 1.5px 8px rgba(80,88,95,0.03);
+      white-space: pre-line;
+  }
+  .bubble.user {
+      background: #e2efe4;
+      color: #22322e;
+      border-bottom-right-radius: 7px;
+  }
+  .bubble.bot {
+      background: #fff8e7;
+      color: #342b13;
+      border-bottom-left-radius: 7px;
+  }
+  .quick-actions {
+      display: flex;
+      justify-content: space-around;
+      margin: 15px 24px 8px 24px;
+      gap: 10px;
+  }
+  .quick-action {
+      background: #e2efe4;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: .99rem;
+      font-weight: 600;
+      color: #258051;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0px 1.5px 6px rgba(80,88,95,0.04);
+  }
+  .input-row {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px 0 20px;
+      gap: 10px;
+  }
+  #input {
+      flex: 1;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 1.5px 6px #eee;
+      font-size: 1rem;
+      outline: none;
+      background: #f6f6f6;
+  }
+  .send-btn {
+      background: #258051;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.3rem;
+      transition: background 0.14s;
+  }
+  .send-btn:hover { background: #23654c; }
+  .download-pdf {
+      margin: 13px 24px 0 24px;
+      padding: 15px 0 14px 0;
+      width: 90%;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #fff;
+      background-color: #218247;
+      border: none;
+      border-radius: 19px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+      display: block;
+  }
+  .download-pdf:hover {background-color: #12603a;}
+  #chatbox::-webkit-scrollbar { width: 6px; background: #fafafa; }
+  #chatbox::-webkit-scrollbar-thumb { background: #e5e5e5; border-radius: 8px; }
+  .voice-btn {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 8px;
+      transition: background 0.2s;
+      user-select: none;
+  }
+  .voice-btn.listening {
+      background: #e24a4a;
+      animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+  }
+</style>
+</head>
+<body>
+<div class="layout-flex">
+  <!-- SIDEBAR -->
+  <div id="sidebar" class="sidebar hidden">
+      <div class="history-header">
+          Chat History
+          <button class="close-btn" title="Close History" onclick="toggleHistory()">&times;</button>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+      <button class="plus-btn" onclick="newChat()">+ New Chat</button>
+  </div>
+  <!-- MAIN PANEL -->
+  <div class="container">
+      <div class="header">
+          <span class="header-title" id="headerTitle">AI Chatbot</span>
+          <div class="header-actions">
+              <button onclick="toggleHistory()" class="header-btn" id="historyBtn" title="Chat History">History</button>
+
+              <div class="lang-dropdown-container">
+                <button id="langBtn" class="lang-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleLangDropdown()">Language ▼</button>
+                <ul id="langDropdown" class="lang-dropdown" role="menu" aria-label="Select language">
+                  <li class="lang-item" data-lang="en" onclick="selectLanguage('en')" role="menuitem">English</li>
+                  <li class="lang-item" data-lang="hi" onclick="selectLanguage('hi')" role="menuitem">हिंदी</li>
+                  <li class="lang-item" data-lang="mr" onclick="selectLanguage('mr')" role="menuitem">मराठी</li>
+                  <li class="lang-item" data-lang="te" onclick="selectLanguage('te')" role="menuitem">తెలుగు</li>
+                  <li class="lang-item" data-lang="gu" onclick="selectLanguage('gu')" role="menuitem">ગુજરાતી</li>
+                </ul>
+              </div>
+          </div>
+      </div>
+      <div id="chatbox"></div>
+      <div class="quick-actions">
+          <button class="quick-action" id="quickPlanting" onclick="quickAsk('Planting advice')">Planting Advice</button>
+          <button class="quick-action" id="quickWeather" onclick="quickAsk('Weather updates')">Weather Updates</button>
+          <button class="quick-action" id="quickCrop" onclick="quickAsk('Crop management')">Crop Management</button>
+      </div>
+      <div class="input-row">
+          <input type="text" id="input" placeholder="Type a message..." onkeydown="if(event.key==='Enter'){sendMessage()}" autocomplete="off" />
+          <button class="send-btn" onclick="sendMessage()" title="Send">&#10148;</button>
+          <button id="voiceBtn" class="voice-btn" title="Speak" aria-label="Voice input">&#127908;</button>
+      </div>
+      <button class="download-pdf" id="downloadPdfBtn" onclick="downloadPDF()">Download Chat as PDF</button>
+  </div>
+</div>
+
+<script>
+let currentSessionId = null;
+const chatLog = [];
+const historyLog = [];
+let currentHistory = -1;
+let currentLanguage = 'en';
+
+const translations = {
+    en: {
+        title: 'AI Chatbot',
+        placeholder: 'Type a message...',
+        quickPlanting: 'Planting Advice',
+        quickWeather: 'Weather Updates',
+        quickCrop: 'Crop Management',
+        history: 'History',
+        downloadPdf: 'Download Chat as PDF',
+    },
+    hi: {
+        title: 'एआई चैटबॉट',
+        placeholder: 'संदेश टाइप करें...',
+        quickPlanting: 'बुवाई की सलाह',
+        quickWeather: 'मौसम अपडेट',
+        quickCrop: 'फसल प्रबंधन',
+        history: 'इतिहास',
+        downloadPdf: 'चैट पीडीएफ के रूप में डाउनलोड करें',
+    },
+    mr: {
+        title: 'एआय चॅटबोट',
+        placeholder: 'संदेश टाका...',
+        quickPlanting: 'पेरणी सल्ला',
+        quickWeather: 'हवामान अपडेट',
+        quickCrop: 'पीक व्यवस्थापन',
+        history: 'इतिहास',
+        downloadPdf: 'चॅट पीडीएफ डाउनलोड करा',
+    },
+    te: {
+        title: 'ఏఐ చాట్‌బాట్',
+        placeholder: 'సందేశం టైప్ చేయండి...',
+        quickPlanting: 'పంటల సలహా',
+        quickWeather: 'హవామాన సమాచారం',
+        quickCrop: 'పంట నిర్వహణ',
+        history: 'చరిత్ర',
+        downloadPdf: 'చాట్ PDF డౌన్లోడ్ చేయండి',
+    },
+    gu: {
+        title: 'એઆઈ ચેટબોટ',
+        placeholder: 'સંદેશ લખો...',
+        quickPlanting: 'પાણી પાડવાની સલાહ',
+        quickWeather: 'હવામાન અપડેટ',
+        quickCrop: 'ફળોના વ્યવસ્થાપન',
+        history: 'ઈતિહાસ',
+        downloadPdf: 'ચેટ PDF ડાઉનલોડ કરો',
+    }
+};
+
+const langCodeMap = { en: 'en', hi: 'hi', mr: 'mr', te: 'te', gu: 'gu' };
+const voiceLangMap = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN', te: 'te-IN', gu: 'gu-IN' };
+
+function toggleLangDropdown() {
+    const dd = document.getElementById('langDropdown');
+    const btn = document.getElementById('langBtn');
+    const isOpen = dd.style.display === 'block';
+    dd.style.display = isOpen ? 'none' : 'block';
+    btn.setAttribute('aria-expanded', !isOpen);
+}
+
+function selectLanguage(lang) {
+    setLanguage(lang);
+    document.getElementById('langDropdown').style.display = 'none';
+    document.getElementById('langBtn').setAttribute('aria-expanded', false);
+}
+
+window.addEventListener('click', function(event) {
+    const dd = document.getElementById('langDropdown');
+    const btn = document.getElementById('langBtn');
+    if (!btn.contains(event.target) && !dd.contains(event.target)) {
+        dd.style.display = 'none';
+        btn.setAttribute('aria-expanded', false);
+    }
+});
+
+async function translateTextWithBackend(text, sourceLang, targetLang) {
+    if (sourceLang === targetLang) return text;
+    try {
+        const resp = await fetch("/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, source_lang: sourceLang, target_lang: targetLang }),
+        });
+        if (!resp.ok) throw new Error("Translation API error");
+        const data = await resp.json();
+        return data.translated_text || text;
+    } catch (e) {
+        console.error("Translation failed:", e);
+        return text;
+    }
+}
+
+async function setLanguage(lang) {
+    currentLanguage = lang;
+    // Update dropdown button label to chosen language
+    const langNames = { en: 'English', hi: 'हिंदी', mr: 'मराठी', te: 'తెలుగు', gu: 'ગુજરાતી' };
+    document.getElementById('langBtn').textContent = langNames[lang] + ' ▼';
+
+    // Update UI static text
+    document.getElementById('headerTitle').textContent = translations[lang].title;
+    document.getElementById('input').placeholder = translations[lang].placeholder;
+    document.getElementById('quickPlanting').textContent = translations[lang].quickPlanting;
+    document.getElementById('quickWeather').textContent = translations[lang].quickWeather;
+    document.getElementById('quickCrop').textContent = translations[lang].quickCrop;
+    document.getElementById('historyBtn').textContent = translations[lang].history;
+    document.getElementById('downloadPdfBtn').textContent = translations[lang].downloadPdf;
+
+    // Voice recognition language switch
+    if (recognition) {
+        recognition.lang = voiceLangMap[lang] || 'en-IN';
+        if (listening) recognition.stop();
+    }
+
+    // Translate all chat messages
+    for (let i = 0; i < chatLog.length; i++) {
+        const item = chatLog[i];
+        const sourceCode = langCodeMap[item.originalLang] || 'en';
+        const targetCode = langCodeMap[lang] || 'en';
+        item.text = await translateTextWithBackend(item.originalText, sourceCode, targetCode);
+    }
+
+    updateChatbox();
+}
+
+function updateChatbox() {
+    const chatbox = document.getElementById('chatbox');
+    chatbox.innerHTML = '';
+    chatLog.forEach(msg => appendMessageToDom(msg.text, msg.sender, false));
+}
+
+function appendMessageToDom(text, sender, scroll = true) {
+    const chatbox = document.getElementById('chatbox');
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + sender;
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar ' + sender;
+    avatar.innerHTML = sender === 'bot'
+        ? '<svg width="20" height="20" fill="none" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#fff7d2"/><text x="7" y="15" font-size="12" fill="#888">🤖</text></svg>'
+        : '<svg width="20" height="20" fill="none" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#bfeace"/><text x="7" y="15" font-size="12" fill="#444">🙂</text></svg>';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble ' + sender;
+    bubble.textContent = text;
+    if (sender === 'bot') {
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+    } else {
+        row.appendChild(bubble);
+        row.appendChild(avatar);
+    }
+    chatbox.appendChild(row);
+    if (scroll) chatbox.scrollTop = chatbox.scrollHeight;
+
+    // Speech synthesis voice
+    if (sender === 'bot' && 'speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        let preferredVoice = voices.find(v => v.lang.startsWith(langCodeMap[currentLanguage]));
+        if (!preferredVoice) preferredVoice = voices.find(v => v.lang.startsWith('en'));
+        if (preferredVoice) utterance.voice = preferredVoice;
+        window.speechSynthesis.speak(utterance);
+    }
+}
+
+function appendMessage(text, sender) {
+    chatLog.push({ sender, originalText: text, originalLang: currentLanguage, text });
+    appendMessageToDom(text, sender);
+}
+
+function sendMessage() {
+    const input = document.getElementById('input');
+    let message = input.value.trim();
+    if (!message) return;
+
+    let promptMessage = message;
+    if (currentLanguage !== 'en') {
+        promptMessage = `Please respond in ${translations[currentLanguage].title}: ` + message;
+    }
+
+    appendMessage(message, 'user');
+    input.value = '';
+
+    fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: promptMessage, session_id: currentSessionId }),
+    })
+        .then(resp => resp.json())
+        .then(data => {
+            currentSessionId = data.session_id || currentSessionId;
+            appendMessage(data.reply, 'bot');
+        })
+        .catch(() => appendMessage('Error: cannot reach backend', 'bot'));
+}
+
+function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    let y = 16;
+    doc.setFontSize(12);
+    chatLog.forEach(({ sender, text }) => {
+        const prefix = sender === 'user' ? 'You: ' : 'Bot: ';
+        const fullText = prefix + text;
+        const splitText = doc.splitTextToSize(fullText, 180);
+        doc.text(splitText, 10, y);
+        y += splitText.length * 7;
+        if (y > 270) {
+            doc.addPage();
+            y = 16;
+        }
+    });
+    doc.save('chat_history.pdf');
+}
+
+function saveHistory() {
+    if(chatLog.length === 0) return;
+    const title = "Chat " + (historyLog.length + 1) + " (" + new Date().toLocaleTimeString() + ")";
+    historyLog.push({ title, messages: [...chatLog], session_id: currentSessionId });
+    renderHistory();
+}
+
+function renderHistory() {
+    const list = document.getElementById('historyList');
+    list.innerHTML = "";
+    historyLog.forEach((chat, i) => {
+        const li = document.createElement('li');
+        li.className = 'history-item' + (i === currentHistory ? ' selected' : '');
+        li.textContent = chat.title;
+        li.onclick = () => loadHistory(i);
+        list.appendChild(li);
+    });
+}
+
+function loadHistory(i) {
+    currentHistory = i;
+    const chat = historyLog[i];
+    currentSessionId = chat.session_id;
+    document.getElementById('chatbox').innerHTML = "";
+    chatLog.length = 0;
+    chat.messages.forEach(msg => appendMessage(msg.text, msg.sender));
+    toggleHistory(); // close sidebar when loading
+}
+
+function newChat() {
+    if(chatLog.length > 0) saveHistory();
+    chatLog.length = 0;
+    currentHistory = -1;
+    currentSessionId = null;
+    document.getElementById('chatbox').innerHTML = "";
+    document.getElementById('input').value = "";
+    toggleHistory();
+}
+
+
+
+// Voice recognition setup
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition;
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = voiceLangMap[currentLanguage] || 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+} else {
+    recognition = null;
+}
+
+const voiceBtn = document.getElementById('voiceBtn');
+let listening = false;
+
+if (recognition) {
+    voiceBtn.addEventListener('click', () => {
+        if (listening) {
+            recognition.stop();
+        } else {
+            recognition.start();
+        }
+    });
+
+    recognition.addEventListener('start', () => {
+        listening = true;
+        voiceBtn.classList.add('listening');
+    });
+
+    recognition.addEventListener('end', () => {
+        listening = false;
+        voiceBtn.classList.remove('listening');
+    });
+
+    recognition.addEventListener('result', (event) => {
+        const transcript = event.results[0][0].transcript.trim();
+        if (transcript) {
+            document.getElementById('input').value = transcript;
+            sendMessage();
+        }
+    });
+
+    recognition.addEventListener('error', (event) => {
+        console.error('Speech recognition error:', event.error);
+        listening = false;
+        voiceBtn.classList.remove('listening');
+    });
+} else {
+    voiceBtn.style.display = 'none';
+}
+
+// Initialize UI on page load
+setLanguage(currentLanguage);
+</script>
+</body>
+</html>

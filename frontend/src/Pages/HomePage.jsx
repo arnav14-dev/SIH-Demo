@@ -7,27 +7,24 @@ import {
   faStore,
   faUsers,
   faBug,
-  faMicrophone,
-  faCloudSunRain,
   faMicrophoneAlt,
-  faWater,
+  faCloudSunRain,
   faUmbrella,
   faInfoCircle,
-  faBell,
-  faSnowflake,
-  faSmog,
+  faWater,
   faSun,
   faCloud,
+  faSnowflake,
+  faSmog,
 } from "@fortawesome/free-solid-svg-icons";
-import { Navbar } from "../componets/navbar";
-import { useReviewStore } from "../stores/useReviewStore";
+import { Navbar } from "../components/navbar";
 import { Toaster } from "react-hot-toast";
-import { Footer } from "../componets/footer";
-import {SensorPage} from "./sensorPage.jsx";
+import { Footer } from "../components/footer";
 import { useLanguage } from "../stores/useLanguage";
 import { useSensorStore } from "../stores/useSensorStore.js";
 import axios from "axios";
-// Translations object
+import { MapContainer } from "../components/mapContainer.jsx";
+
 const translations = {
   Eng: {
     weatherInsights: "WEATHER INSIGHTS",
@@ -36,7 +33,7 @@ const translations = {
     uploadLitmusPaper: "Upload Litmus Paper Image",
     cropSpecificPhGuide: "Crop-specific pH Guide",
     ourFeatures: "Our Features",
-    irrigationStatus:"IRRIGATION STATUS",
+    irrigationStatus: "IRRIGATION STATUS",
     features: [
       {
         icon: faChartLine,
@@ -81,17 +78,6 @@ const translations = {
         ctaText: "Monitor My Farm",
       },
     ],
-    reviewSection: {
-      title: "Customer Reviews",
-      totalReviews: "Total Reviews",
-      averageRating: "Average Rating",
-      shareExperience: "Share Your Experience",
-      rating: "Rating:",
-      yourReview: "Your Review:",
-      submitReview: "Submit Review",
-      submitting: "Submitting...",
-      noReviews: "No reviews yet. Be the first to share your experience!",
-    },
   },
   Mar: {
     weatherInsights: "हवामान माहिती",
@@ -100,7 +86,7 @@ const translations = {
     uploadLitmusPaper: "लिटमस पेपर प्रतिमा अपलोड करा",
     cropSpecificPhGuide: "पीक-विशिष्ट पीएच मार्गदर्शक",
     ourFeatures: "आमच्या वैशिष्ट्ये",
-    irrigationStatus:"सिंचन स्थिती",
+    irrigationStatus: "सिंचन स्थिती",
     features: [
       {
         icon: faChartLine,
@@ -145,17 +131,6 @@ const translations = {
         ctaText: "माझे शेत मॉनिटर करा",
       },
     ],
-    reviewSection: {
-      title: "ग्राहक समीक्षा",
-      totalReviews: "एकूण समीक्षा",
-      averageRating: "सरासरी रेटिंग",
-      shareExperience: "आपला अनुभव शेरा",
-      rating: "रेटिंग:",
-      yourReview: "आपली समीक्षा:",
-      submitReview: "समीक्षा पाठवा",
-      submitting: "सबमिट करत आहे...",
-      noReviews: "अजून कोणतीही समीक्षा नाही. आपला अनुभव प्रथम शेरा!",
-    },
   },
 };
 
@@ -169,7 +144,6 @@ const getWeatherIcon = (weatherId) => {
   return faCloud; // Clouds
 };
 
-// Function to get day name from timestamp
 const getDayName = (timestamp) => {
   const date = new Date(timestamp * 1000);
   return date.toLocaleDateString("en-US", { weekday: "short" });
@@ -271,152 +245,26 @@ const Homepage = ({ authUser }) => {
     forecast: [],
   });
 
-  const [soilData, setSoilData] = useState({
-    moisture: 77,
-    phLevel: 9,
-    status: "off",
-  });
-
   const intervalRef = useRef(null);
 
-  // Get review data and functions from the store
-  const { reviews, isSendingReview, getReviews, sendReview } = useReviewStore();
-  const [reviewData, setReviewData] = useState({
-    stars: 0,
-    reviewmsg: "",
-  });
-  const [hoveredStar, setHoveredStar] = useState(0);
-
   useEffect(() => {
-    // Initial fetch for weather data
     fetchWeatherData(authUser, setWeatherData, setIsLoading, setError);
 
-    // Fetch reviews from API
-    getReviews();
-
-    // Cleanup on unmount
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [authUser, getReviews]);
-
-  const [uploadedImage, setUploadedImage] = useState(null);
-  const [phLevel, setPhLevel] = useState("N/A");
-  const [phStatus, setPhStatus] = useState("Unknown");
-
-  const handleImageUpload = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setUploadedImage(file);
-      processImage(file);
-    }
-  };
-  const processImage = (file) => {
-    // Simulated pH processing logic
-    setTimeout(() => {
-      // Random pH level between 4.5 and 8.5
-      const randomPh = (Math.random() * 4 + 4.5).toFixed(1);
-      setPhLevel(randomPh);
-
-      // Set pH status based on value
-      if (randomPh < 6.0) {
-        setPhStatus("Acidic");
-      } else if (randomPh > 7.5) {
-        setPhStatus("Alkaline");
-      } else {
-        setPhStatus("Neutral");
-      }
-    }, 1000);
-  };
+  }, [authUser]);
 
   const setColor = (temp) => {
     return temp > 35 ? "#e13019" : "black";
   };
 
-  // Review handling functions
-  const handleStarClick = (rating) => {
-    setReviewData((prev) => ({
-      ...prev,
-      stars: rating,
-    }));
-  };
-
-  const handleStarHover = (rating) => {
-    setHoveredStar(rating);
-  };
-
-  const handleStarLeave = () => {
-    setHoveredStar(0);
-  };
-
-  const handleReviewChange = (e) => {
-    const { name, value } = e.target;
-    setReviewData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleReviewSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!reviewData.stars) {
-      return;
-    }
-
-    await sendReview(reviewData);
-    setReviewData({ stars: 0, reviewmsg: "" });
-  };
-
-  const getAverageRating = () => {
-    if (!reviews || reviews.length === 0) return "N/A";
-    const sum = reviews.reduce((acc, review) => acc + review.reviewstar, 0);
-    return (sum / reviews.length).toFixed(1);
-  };
-
-
-
-  /////////////////////////////////////////////////////
-  const [sensorData, setSensorData] = useState({
-    temperature: "--",
-    humidity: "--",
-    soil_moisture: "--",
-    light: "--",
-    rain: "--",
-  });
-  const [lastUpdated, setLastUpdated] = useState(new Date());
-  const { setSensorDataStore } = useSensorStore();
-  const fetchLatestSensorData = async () => {
-    try {
-      setIsLoading(true);
-      const response = await axios.get('http://192.168.114.65:8000/data');
-      
-      if (response.data) {
-        setSensorDataStore(response.data);
-        setSensorData(response.data);
-        setLastUpdated(new Date());
-        setError(null);
-      }
-    } catch (error) {
-      console.error("Error fetching sensor data:", error);
-      setError("Failed to fetch sensor data");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  fetchLatestSensorData
-  // const interval = setInterval(fetchLatestSensorData, 2000);
-
-  useEffect(() => {
-    getReviews();
-  }, [authUser, getReviews]);
-  
   return (
     <div className="homepage">
       <Navbar />
-      {/* <SensorPage /> */}
+
       <section className="dashboard-section">
         <div className="dashboard-grid">
           {/* Weather Insights */}
@@ -443,18 +291,21 @@ const Homepage = ({ authUser }) => {
                   className="temperature"
                   style={{ color: setColor(weatherData.temperature) }}
                 >
-                  {/* <div>{data.temperature}</div> */}
-                  <span>{sensorData.temperature}°C</span>
+                  <span>{weatherData.temperature}°C</span>
                 </div>
               </div>
               <div className="weather-details">
                 <div className="weather-detail">
                   <FontAwesomeIcon icon={faWater} />
-                  <span>{sensorData.humidity}% Humidity</span>
+                  <span>{weatherData.humidity}% Humidity</span>
                 </div>
                 <div className="weather-detail">
                   <FontAwesomeIcon icon={faUmbrella} />
                   <span>{weatherData.precipitation}% Chance of Rain</span>
+                </div>
+                <div className="weather-detail">
+                  <FontAwesomeIcon icon={faInfoCircle} />
+                  <span>Wind: {weatherData.windSpeed} km/h</span>
                 </div>
               </div>
               {weatherData.forecast && weatherData.forecast.length > 0 && (
@@ -472,223 +323,73 @@ const Homepage = ({ authUser }) => {
           </div>
 
           {/* Smart Irrigation */}
-          <div className="dashboard-card irrigation-card">
-            <h3>{t.smartIrrigation}</h3>
-            <div className="irrigation-content">
-              <div className="irrigation-gauge">
-                <div className="gauge-circle">
-                  <div className="gauge-value">{sensorData.soil_moisture}%</div>
-                </div>
-                <svg className="gauge-svg">
-                  <circle
-                    className="gauge-background"
-                    cx="70"
-                    cy="70"
-                    r="60"
-                  ></circle>
-                  <circle
-                    className="gauge-progress"
-                    cx="70"
-                    cy="70"
-                    r="60"
-                    style={{
-                      strokeDasharray: `${(sensorData.soil_moisture / 100) * 377} 377`,
-                    }}
-                  ></circle>
-                </svg>
-              </div>
-              <div className="irrigation-status">
-                <h4>{t.irrigationStatus}</h4>
-                <div className={`status-indicator ${sensorData.soil_moisture < 30 ? 'On' : 'Off'}`}>{sensorData.soil_moisture < 30 ? "On" : "Off"}
-                </div>
-                <p>
-                  {sensorData.soil_moisture < 30 
-                    ? "Soil is too dry, irrigation needed!" 
-                    : "Soil moisture is adequate"}
-                </p>
-              </div>
-            </div>
+          <div
+            className="dashboard-card irrigation-card"
+            onClick={() => navigate("/map")}
+            style={{ cursor: "pointer" }}
+          >
+            <p>NDVI shows how healthy crops are by checking how much red and near-infrared light the plants reflect. Higher values (close to +1) mean greener, healthier fields, while low or negative values mean weak crops, dry soil, or no plants. Farmers use it to decide on watering, fertilizers, and to track crop growth.</p>
+            <button type="submit">Get NDVI value of Your Filed</button>
           </div>
 
-          {/* Soil PH Level */}
+          {/* ML Prediction Cards */}
           <div className="dashboard-card soil-ph-card">
-            <h3>{t.soilPhLevel}</h3>
-            <div className="soil-content">
-              {uploadedImage ? (
-                <>
-                <div>
-                  <img
-                    src={URL.createObjectURL(uploadedImage)}
-                    alt="Litmus Test"
-                    className="ph-image"
-                  />
-                  <div className="ph-value">{phLevel}</div>
-                </div>
-                  <div className="ph-status">
-                    <div className="status-label">{phStatus}</div>
-                  </div>
-                </>
-              ) : (
-                <div className="upload-section">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                  />
-                  <p>{t.uploadLitmusPaper}</p>
-                </div>
-              )}
-              <div className="ph-guide">
-                <FontAwesomeIcon icon={faInfoCircle} />
-                <span>{t.cropSpecificPhGuide}</span>
-              </div>
-            </div>
+            <h3>🌱 Disease Detection</h3>
+            <p>Upload plant images to identify diseases and get treatment recommendations</p>
+            <button onClick={() => window.location.href = '/disease-detection'}>
+              Detect Plant Diseases
+            </button>
           </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="Homepage-feature-card">
-        <h2>{t.ourFeatures}</h2>
-        <div className="features-grid">
-          {t.features.map((feature, index) => (
-            <div key={index} className="feature-card">
-              <div className="feature-icon">
-                <FontAwesomeIcon icon={feature.icon} />
-              </div>
-              <h3>{feature.title}</h3>
-              <p>{feature.description}</p>
-              <button
-                className="cta-button"
-                onClick={() => {
-                  if (
-                    feature.title === "Farmer-to-Consumer Marketplace" ||
-                    feature.title === "शेतकरी ते ग्राहक बाजारपेठ"
-                  ) {
-                    navigate("/marketplace");
-                  }
-                }}
-              >
-                {feature.ctaText}
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Review Dashboard Section */}
-      <section className="review-dashboard-section">
-        <div className="review-dashboard-container">
-          <div className="review-dashboard-header">
-            <h2>{t.reviewSection.title}</h2>
-            <div className="review-stats">
-              <div className="review-stat-card">
-                <h3>{t.reviewSection.totalReviews}</h3>
-                <p className="stat-number">{reviews?.length || 0}</p>
-              </div>
-              <div className="review-stat-card">
-                <h3>{t.reviewSection.averageRating}</h3>
-                <p className="stat-number">{getAverageRating()}</p>
-                <div className="average-stars">
-                  {[1, 2, 3, 4, 5].map(star => (
-                    <span
-                      key={star}
-                      className={`star ${parseFloat(getAverageRating()) >= star ? 'filled' : 'empty'}`}
-                    >
-                      ★
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
+          
+          <div className="dashboard-card soil-ph-card">
+            <h3>📈 Yield Prediction</h3>
+            <p>Predict crop yields based on location, season, and crop type</p>
+            <button onClick={() => window.location.href = '/yield-prediction'}>
+              Predict Crop Yield
+            </button>
+          </div>
+          
+          <div className="dashboard-card soil-ph-card">
+            <h3>🧪 Soil Analysis</h3>
+            <p>Analyze soil pH levels using litmus paper images</p>
+            <button onClick={() => window.location.href = '/soil-ph'}>
+              Analyze Soil pH
+            </button>
           </div>
 
-          <div className="review-dashboard-content">
-            <div className="review-form-container">
-              <h3>{t.reviewSection.shareExperience}</h3>
-              <form onSubmit={handleReviewSubmit} className="review-form">
-                <div className="rating-selector">
-                  <label>{t.reviewSection.rating}</label>
-                  <div className="star-rating">
-                    {[1, 2, 3, 4, 5].map(star => (
-                      <span
-                        key={star}
-                        className={`star ${(hoveredStar || reviewData.stars) >= star ? 'filled' : 'empty'}`}
-                        onClick={() => handleStarClick(star)}
-                        onMouseEnter={() => handleStarHover(star)}
-                        onMouseLeave={handleStarLeave}
-                      >
-                        ★
-                      </span>
-                    ))}
+          {/* Features Section */}
+          <section
+            className="Homepage-feature-card"
+            style={{ gridColumn: "1 / -1" }}
+          >
+            <h2>{t.ourFeatures}</h2>
+            <div className="features-grid">
+              {t.features.map((feature, index) => (
+                <div key={index} className="feature-card">
+                  <div className="feature-icon">
+                    <FontAwesomeIcon icon={feature.icon} />
                   </div>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                  <button
+                    className="cta-button"
+                    onClick={() => {
+                      if (
+                        feature.title === "Farmer-to-Consumer Marketplace" ||
+                        feature.title === "शेतकरी ते ग्राहक बाजारपेठ"
+                      ) {
+                        navigate("/marketplace");
+                      }
+                    }}
+                  >
+                    {feature.ctaText}
+                  </button>
                 </div>
-
-                <div className="review-text">
-                  <label>{t.reviewSection.yourReview}</label>
-                  <textarea
-                    name="reviewmsg"
-                    value={reviewData.reviewmsg}
-                    onChange={handleReviewChange}
-                    required
-                    placeholder="Tell us about your experience..."
-                    rows={4}
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="submit-button"
-                  disabled={isSendingReview || !reviewData.stars}
-                >
-                  {isSendingReview
-                    ? t.reviewSection.submitting
-                    : t.reviewSection.submitReview}
-                </button>
-              </form>
+              ))}
             </div>
-
-            <div className="reviews-list">
-              <div className="reviews-grid">
-                {reviews && reviews.length > 0 ? (
-                  reviews.map((review) => (
-                    <div key={review._id} className="review-card">
-                      <div className="review-header">
-                        <span className="reviewer-name">{review.name}</span>
-                        <div className="review-stars">
-                          {[...Array(5)].map((_, i) => (
-                            <span key={i} className={`star ${i < review.reviewstar ? 'filled' : 'empty'}`}>★</span>
-                          ))}
-                        </div>
-                      </div>
-                      <p className="review-content">{review.reviewmsg}</p>
-                      <div className="review-footer">
-                        <span className="review-date">
-                          {new Date(review.createdAt).toLocaleDateString(undefined, {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric'
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="no-reviews-message">
-                    <p>{t.reviewSection.noReviews}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
+          </section>
         </div>
       </section>
-
-      <div className="quick-access">
-        <button>
-          <FontAwesomeIcon icon={faMicrophone} />
-        </button>
-      </div>
 
       <Footer />
       <Toaster position="top-center" />

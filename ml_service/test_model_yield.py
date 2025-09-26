@@ -28,7 +28,7 @@ class MultiColumnLabelEncoder(TransformerMixin):
         return output
 
 # Load your yield prediction model
-model_path = os.path.join(os.path.dirname(__file__), 'model', 'rf_full_pipeline_label.joblib')
+model_path = os.path.join(os.path.dirname(__file__), 'model', 'final_yield_prediction.joblib')
 model = joblib.load(model_path)
 
 @app.route('/predict-yield', methods=['POST'])
@@ -49,4 +49,4 @@ def home():
     return "Yield Prediction Flask API running. Use /predict-yield for POST requests."
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5001)
+    app.run(debug=True, port=5002)

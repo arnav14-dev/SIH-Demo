@@ -1,6 +1,6 @@
 import React from 'react'
-import { Navbar } from '../componets/navbar'
-import { Footer } from '../componets/footer'
+import { Navbar } from '../components/navbar'
+import { Footer } from '../components/footer'
 import { useCartStore } from '../stores/useCartStore'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faTrash, faMinus, faPlus, faShoppingCart } from '@fortawesome/free-solid-svg-icons'

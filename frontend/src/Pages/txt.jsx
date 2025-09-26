@@ -19,10 +19,10 @@ import {
   faSun,
   faCloud,
 } from "@fortawesome/free-solid-svg-icons";
-import { Navbar } from "../componets/navbar";
+import { Navbar } from "../components/navbar";
 import { useReviewStore } from "../stores/useReviewStore";
 import { Toaster } from "react-hot-toast";
-import { Footer } from "../componets/footer";
+import { Footer } from "../components/footer";
 import { useLanguage } from "../stores/useLanguage";
 import { useSensorStore } from "../stores/useSensorStore.js";
 

@@ -3,7 +3,7 @@
 
 .marketplace-page {
   min-height: 100vh;
-  background-color: #f6faf9;
+  background: linear-gradient(135deg, #263238 0%, #37474f 100%);
   font-family: 'Inter', 'Poppins', sans-serif;
 }
 
@@ -597,23 +597,28 @@
 }
 
 .add-to-cart-btn {
-  background: #2e7d32;
+  background-color: var(--primary-color);
   color: white;
   border: none;
-  padding: 0.75rem 1rem;
-  border-radius: 25px;
+  padding: 0.8rem 2rem;
+  border-radius: 50px;
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  transition: all 0.3s ease;
+  transition: var(--transition);
 }
 
-.add-to-cart-btn:hover {
-  background: #1b5e20;
-  transform: translateY(-2px);
+.add-to-cart-btn:hover:not(:disabled) {
+  background-color: var(--primary-dark);
+  transform: translateY(-3px);
+}
+
+.add-to-cart-btn:disabled {
+  background-color: #b0bec5;
+  cursor: not-allowed;
 }
 
 /* Quick View Modal */

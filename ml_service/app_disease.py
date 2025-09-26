@@ -99,7 +99,7 @@ class_labels = [
     "Corn (maize)Cercospora leaf spot Gray leaf spot", "Corn (maize)_Common rust", "Corn (maize)__Northern Leaf Blight",
     "Corn (maize)healthy", "Grape_Black rot", "Grape_Esca (Black Measles)", "Grape__Leaf blight (Isariopsis Leaf Spot)",
     "Grape__healthy", "Orange_Haunglongbing (Citrus greening)", "Peach_Bacterial spot", "Peach__healthy",
-    "Pepper_bell__Bacterial spot", "Pepper_bell_healthy", "Potato__Early blight", "Potato__Late blight",
+    "Pepper bell__Bacterial spot", "Pepper_bell_healthy", "Potato__Early blight", "Potato__Late blight",
     "Potato__healthy", "Raspberry_healthy", "Soybean_healthy", "Squash_Powdery mildew", "Strawberry__Leaf scorch",
     "Strawberry__healthy", "Tomato_Bacterial spot", "Tomato_Early blight", "Tomato_Late blight", "Tomato__Leaf Mold",
     "Tomato__Septoria leaf spot", "Tomato_Spider mites Two-spotted spider mite", "Tomato__Target Spot",
