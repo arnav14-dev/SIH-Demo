@@ -278,6 +278,7 @@ ml_service/model/
 
 # Service account keys
 service_account.json
+NDVIBackend/service_account.json
 *.json
 !package.json
 !package-lock.json
