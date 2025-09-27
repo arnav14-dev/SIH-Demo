@@ -26,8 +26,14 @@ async function initializeEarthEngine() {
       initialize(null, null, () => {
         console.log('Earth Engine initialized');
         resolve();
-      }, err => reject(err));
-    }, err => reject(err));
+      }, err => {
+        console.warn('Earth Engine initialization failed, running in mock mode:', err.message);
+        resolve(); // Continue anyway for development
+      });
+    }, err => {
+      console.warn('Earth Engine authentication failed, running in mock mode:', err.message);
+      resolve(); // Continue anyway for development
+    });
   });
 }
 
@@ -37,6 +43,14 @@ app.get('/ndvi', async (req, res) => {
     if (!lat || !lng) return res.status(400).json({ error: 'Missing lat/lng' });
 
     console.log("Received lat/lng:", lat, lng);
+
+    // Check if we have a mock service account (development mode)
+    if (privateKey.project_id === 'mock-project') {
+      console.log('Running in mock mode - returning simulated NDVI data');
+      // Return a simulated NDVI value based on coordinates for development
+      const simulatedNdvi = 0.5 + (Math.sin(parseFloat(lat) * 0.1) * 0.3);
+      return res.json({ ndvi: simulatedNdvi, mock: true });
+    }
 
     const point = Geometry.Point([parseFloat(lng), parseFloat(lat)]);
 
@@ -77,6 +91,15 @@ app.post('/ndvi/polygon', async (req, res) => {
     const polygonCoords = req.body.polygonCoords; // Array of {lat, lng}
     if (!polygonCoords || polygonCoords.length < 3) {
       return res.status(400).json({ error: 'Invalid polygon coordinates' });
+    }
+
+    // Check if we have a mock service account (development mode)
+    if (privateKey.project_id === 'mock-project') {
+      console.log('Running in mock mode - returning simulated polygon NDVI data');
+      // Calculate average latitude for simulation
+      const avgLat = polygonCoords.reduce((sum, coord) => sum + coord.lat, 0) / polygonCoords.length;
+      const simulatedAvgNdvi = 0.5 + (Math.sin(avgLat * 0.1) * 0.3);
+      return res.json({ avgNdvi: simulatedAvgNdvi, mock: true });
     }
 
     // Convert polygonCoords to Earth Engine format [ [lng, lat], ... ]

@@ -45,7 +45,13 @@ transform = transforms.Compose([
 def predict_disease(image_file):
     try:
         # Read image from file
-        image = Image.open(image_file).convert('RGB')
+        # Handle both file path and Flask FileStorage object
+        if hasattr(image_file, 'stream'):
+            # Flask FileStorage object
+            image = Image.open(image_file.stream).convert('RGB')
+        else:
+            # File path
+            image = Image.open(image_file).convert('RGB')
         img_t = transform(image)
         batch_t = torch.unsqueeze(img_t, 0)
         

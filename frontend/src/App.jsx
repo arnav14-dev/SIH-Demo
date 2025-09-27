@@ -19,7 +19,6 @@ import YieldPredictionPage from "./Pages/YieldPredictionPage.jsx";
 import SoilPhPage from "./Pages/SoilPhPage.jsx";
 import WeatherIrrigationPage from "./Pages/WeatherIrrigationPage.jsx";
 import GovernmentSchemesPage from "./Pages/GovernmentSchemesPage.jsx";
-import Chatbot from "../../chatbot/chatpage.jsx";
 
 function App() {
   return (

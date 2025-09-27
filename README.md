@@ -5,7 +5,7 @@ A comprehensive agricultural technology platform built for the Smart India Hacka
 ## Project Structure
 
 ```
-SIH/
+SIH-Demo/
 ├── backend/                    # Node.js/Express API server
 │   ├── src/
 │   │   ├── controllers/        # API route handlers
@@ -13,7 +13,8 @@ SIH/
 │   │   ├── routes/            # API routes
 │   │   ├── middleware/        # Authentication middleware
 │   │   └── lib/               # Database and utility functions
-│   └── package.json
+│   ├── package.json
+│   └── .env                   # Environment variables (create this)
 │
 ├── frontend/                   # Main React application
 │   ├── src/
@@ -25,10 +26,10 @@ SIH/
 │   │   └── utils/             # Utility functions
 │   └── package.json
 │
-│
 ├── ml_service/                # Python ML services
-│   ├── app_disease.py         # Disease detection API
+│   ├── app_disease_api.py     # Disease detection API
 │   ├── model/                 # Pre-trained ML models
+│   ├── venv/                  # Python virtual environment
 │   └── test_model_*.py        # Model testing scripts
 │
 ├── chatbot/                   # AI chatbot functionality
@@ -37,7 +38,8 @@ SIH/
 │
 ├── NDVIBackend/              # NDVI data processing service
 │   ├── server.js             # NDVI API server
-│   └── service_account.json  # Google Cloud credentials
+│   ├── service_account.json  # Google Cloud credentials (mock file included)
+│   └── package.json
 │
 ├── database_automation/      # Database seeding scripts
 │   └── insert_diseases.py    # Disease data insertion
@@ -53,7 +55,7 @@ SIH/
 - **Purpose**: Complete agricultural platform with all features integrated
 - **Features**: User authentication, marketplace, community chat, NDVI mapping, sensor data, ML predictions
 - **ML Features**: Disease detection, yield prediction, soil pH analysis
-- **Tech Stack**: React 19, React Router, Zustand, Google Maps API
+- **Tech Stack**: React 19, Vite, Zustand, React Router
 
 ## Features
 
@@ -81,7 +83,7 @@ SIH/
 
 - **Frontend**: React 19, Vite, Zustand, React Router
 - **Backend**: Node.js, Express.js, MongoDB
-- **ML/AI**: Python, scikit-learn, PyTorch
+- **ML/AI**: Python, Flask, PyTorch, scikit-learn
 - **Maps**: Google Maps API, NDVI processing
 - **State Management**: Zustand
 - **Styling**: CSS3, Responsive Design
@@ -91,45 +93,67 @@ SIH/
 ### Prerequisites
 - Node.js (v18+)
 - Python (v3.8+)
-- MongoDB
+- MongoDB (running locally or MongoDB Atlas)
 
 ### Installation
 
-1. **Backend Setup**
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd SIH-Demo
+   ```
+
+2. **Backend Setup**
    ```bash
    cd backend
    npm install
-   npm start
+   
+   # Create .env file with the following content:
+   echo "JWT_TOKEN=your_jwt_secret_key_here_change_this_in_production
+   CLIENT_URL=http://localhost:5173
+   PORT=3000" > .env
+   
+   npm run dev
    ```
 
-2. **Frontend Setup**
+3. **Frontend Setup**
    ```bash
    cd frontend
    npm install
    npm run dev
    ```
 
-
-3. **ML Service Setup**
+4. **ML Service Setup**
    ```bash
    cd ml_service
-   pip install -r requirements.txt
-   python app_disease.py
+   source venv/bin/activate  # Activate virtual environment
+   pip install flask flask-cors torch torchvision pillow numpy
+   python app_disease_api.py
    ```
 
-4. **NDVI Backend**
+5. **NDVI Backend Setup**
    ```bash
    cd NDVIBackend
    npm install
-   node server.js
+   npm start
    ```
+
+## Environment Variables
+
+Create a `.env` file in the `backend/` directory with the following variables:
+
+```env
+JWT_TOKEN=your_jwt_secret_key_here_change_this_in_production
+CLIENT_URL=http://localhost:5173
+PORT=3000
+```
+
+**Important**: Change the `JWT_TOKEN` to a secure secret key in production environments.
 
 ## API Endpoints
 
 - **Backend API**: `http://localhost:3000`
 - **ML Disease Detection**: `http://localhost:5003`
-- **ML Yield Prediction**: `http://localhost:5002`
-- **Soil pH Analysis**: `http://localhost:4000`
 - **NDVI Service**: `http://localhost:3001`
 
 ## Frontend Routes
@@ -142,6 +166,49 @@ SIH/
 - **Soil Analysis**: `/soil-ph`
 - **Map**: `/map`
 - **Profile**: `/profile`
+
+## Running All Services
+
+To run the complete application, open 4 terminal windows and run:
+
+**Terminal 1 - Backend:**
+```bash
+cd backend
+npm run dev
+```
+
+**Terminal 2 - Frontend:**
+```bash
+cd frontend
+npm run dev
+```
+
+**Terminal 3 - ML Service:**
+```bash
+cd ml_service
+source venv/bin/activate
+python app_disease_api.py
+```
+
+**Terminal 4 - NDVI Service:**
+```bash
+cd NDVIBackend
+npm start
+```
+
+## Testing the Services
+
+1. **Test Backend**: Visit `http://localhost:3000`
+2. **Test Frontend**: Visit `http://localhost:5173`
+3. **Test ML Service**: Visit `http://localhost:5003`
+4. **Test NDVI Service**: Visit `http://localhost:3001/ndvi?lat=28.6139&lng=77.2090`
+
+## Notes
+
+- The ML service uses a mock model for demonstration purposes
+- The NDVI service runs in mock mode (simulated data) for development
+- MongoDB connection is required for full backend functionality
+- All services are configured to run on different ports to avoid conflicts
 
 ## Contributing
 
