@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { jsPDF } from 'jspdf';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faSearch, 
@@ -20,6 +21,35 @@ const GovernmentSchemesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedState, setSelectedState] = useState('all');
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownloadApplication = async () => {
+    try {
+      setDownloading(true);
+      const response = await fetch('/scheme_overview.txt');
+      if (!response.ok) {
+        throw new Error('Failed to fetch scheme overview');
+      }
+      const text = await response.text();
+
+      const doc = new jsPDF();
+      const margin = 20;
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const usableWidth = pageWidth - margin * 2;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(12);
+      const lines = doc.splitTextToSize(text, usableWidth);
+      doc.text(lines, margin, margin);
+
+      doc.save('scheme_overview.pdf');
+    } catch (error) {
+      console.error('Download failed:', error);
+      alert('Unable to download the application PDF. Please try again later.');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const schemes = [
     {
@@ -98,7 +128,7 @@ const GovernmentSchemesPage = () => {
       description: 'Promote sustainable agriculture practices and climate-resilient farming',
       category: 'Sustainability',
       state: 'All India',
-      amount: 'Up to ₹50,000 per hectare',
+      amount: 'Up to ₹50000 per hect.',
       deadline: 'March 31, 2025',
       status: 'Active',
       eligibility: 'Farmers adopting sustainable practices',
@@ -252,9 +282,9 @@ const GovernmentSchemesPage = () => {
                   </div>
 
                   <div className="scheme-actions">
-                    <button className="action-btn primary">
+                    <button className="action-btn primary" onClick={handleDownloadApplication} disabled={downloading}>
                       <FontAwesomeIcon icon={faDownload} />
-                      Download Application
+                      {downloading ? 'Downloading...' : 'Download Application'}
                     </button>
                     <a 
                       href={scheme.link} 

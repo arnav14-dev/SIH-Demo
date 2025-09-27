@@ -100,6 +100,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 1.1rem;
+  color: #ffffff; /* make weather details text white */
 }
 
 .weather-detail svg {
@@ -164,11 +165,13 @@
   font-size: 0.9rem;
   opacity: 0.8;
   margin-bottom: 0.5rem;
+  color: #ffffff; /* make irrigation labels white */
 }
 
 .stat-value {
   font-size: 1.5rem;
   font-weight: 700;
+  color: #ffffff; /* make irrigation values white */
 }
 
 .irrigation-controls {

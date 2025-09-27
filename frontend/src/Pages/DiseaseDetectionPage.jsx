@@ -88,7 +88,7 @@ const DiseaseDetectionPage = () => {
                 <button 
                   type="submit" 
                   disabled={loading || !selectedFile}
-                  className="predict-button"
+                  className="cta-button"
                 >
                   {loading ? '🔍 Analyzing...' : '🔍 Predict Disease'}
                 </button>

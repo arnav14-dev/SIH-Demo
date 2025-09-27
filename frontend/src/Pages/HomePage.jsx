@@ -328,33 +328,37 @@ const Homepage = ({ authUser }) => {
             onClick={() => navigate("/map")}
             style={{ cursor: "pointer" }}
           >
+            <h3>NDVI value</h3>
             <p>NDVI shows how healthy crops are by checking how much red and near-infrared light the plants reflect. Higher values (close to +1) mean greener, healthier fields, while low or negative values mean weak crops, dry soil, or no plants. Farmers use it to decide on watering, fertilizers, and to track crop growth.</p>
-            <button type="submit">Get NDVI value of Your Filed</button>
+            <button type="submit" className="cta-button">Get NDVI value of Your Field</button>
           </div>
 
           {/* ML Prediction Cards */}
           <div className="dashboard-card soil-ph-card">
             <h3>🌱 Disease Detection</h3>
             <p>Upload plant images to identify diseases and get treatment recommendations</p>
-            <button onClick={() => window.location.href = '/disease-detection'}>
+            <button className="cta-button" onClick={() => window.location.href = '/disease-detection'}>
               Detect Plant Diseases
             </button>
           </div>
-          
-          <div className="dashboard-card soil-ph-card">
-            <h3>📈 Yield Prediction</h3>
-            <p>Predict crop yields based on location, season, and crop type</p>
-            <button onClick={() => window.location.href = '/yield-prediction'}>
-              Predict Crop Yield
-            </button>
-          </div>
-          
-          <div className="dashboard-card soil-ph-card">
-            <h3>🧪 Soil Analysis</h3>
-            <p>Analyze soil pH levels using litmus paper images</p>
-            <button onClick={() => window.location.href = '/soil-ph'}>
-              Analyze Soil pH
-            </button>
+
+          {/* Centered row for Yield Prediction and Soil Analysis */}
+          <div className="ml-center-row">
+            <div className="dashboard-card soil-ph-card">
+              <h3>📈 Yield Prediction</h3>
+              <p>Predict crop yields based on location, season, and crop type</p>
+              <button className="cta-button" onClick={() => window.location.href = '/yield-prediction'}>
+                Predict Crop Yield
+              </button>
+            </div>
+            
+            <div className="dashboard-card soil-ph-card">
+              <h3>🧪 Soil Analysis</h3>
+              <p>Analyze soil pH levels using litmus paper images</p>
+              <button className="cta-button" onClick={() => window.location.href = '/soil-ph'}>
+                Analyze Soil pH
+              </button>
+            </div>
           </div>
 
           {/* Features Section */}

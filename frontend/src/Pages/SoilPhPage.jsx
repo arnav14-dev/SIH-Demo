@@ -123,7 +123,7 @@ const SoilPhPage = () => {
               <button 
                 onClick={sendToBackend} 
                 disabled={!meanRGB || loading}
-                className="analyze-button"
+                className="cta-button"
               >
                 {loading ? '🔬 Analyzing...' : '🔬 Analyze pH'}
               </button>

@@ -418,7 +418,7 @@ export const MarketplacePage = () => {
                 </div>
 
                 <div className="product-footer">
-                  <button className="crop-button" onClick={() => openQuickView(farmer)}>
+                  <button className="cta-button" onClick={() => openQuickView(farmer)}>
                     {farmer.mainCrop}
                   </button>
                 </div>

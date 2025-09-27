@@ -832,3 +832,38 @@
     background-position: -200% 0;
   }
 }
+/* --- Align card buttons at bottom and apply green CTA style --- */
+.product-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-footer {
+  margin-top: auto; /* keep footer at bottom for consistent button position */
+}
+
+.cta-button {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border: none;
+  padding: 0.8rem 2rem;
+  border-radius: 50px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.cta-button:hover {
+  transform: scale(1.05);
+}
+
+/* --- Filters button hover: green text and border --- */
+.filter-toggle:hover {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+/* --- Verified Farmers header: white text --- */
+.products-header h2 {
+  color: #ffffff;
+}

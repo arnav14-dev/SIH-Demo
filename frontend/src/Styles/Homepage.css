@@ -64,7 +64,7 @@ body {
   gap: 0.5rem;
   color: #ffffff;
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   text-decoration: none;
 }
 
@@ -82,6 +82,7 @@ body {
   text-decoration: none;
   color: #ffffff;
   font-weight: 500;
+  font-size: 0.9rem;
   transition: var(--transition);
   position: relative;
   padding: 0.5rem 0;
@@ -183,8 +184,39 @@ body {
   outline: none;
 }
 
+.language-selector { position: relative; }
+.language-selector select {
+  background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(76,175,80,0.35) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  backdrop-filter: saturate(140%) blur(6px);
+  -webkit-backdrop-filter: saturate(140%) blur(6px);
+  appearance: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.language-selector select:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+}
 .language-selector select:focus {
+  outline: none;
   border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(76,175,80,0.25);
+}
+.language-selector::after {
+  content: '▾';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ffffff;
+  pointer-events: none;
 }
 
 .user-profile {
@@ -333,6 +365,32 @@ body {
   margin: 0 auto;
 }
 
+/* Centered ML cards row */
+.ml-center-row {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 2rem;
+  grid-column: 1 / -1; /* span full grid to center within dashboard */
+}
+
+.ml-center-row .dashboard-card {
+  flex: 1 1 380px;
+  max-width: 500px;
+}
+
+@media (max-width: 768px) {
+  .ml-center-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ml-center-row .dashboard-card {
+    width: 100%;
+    max-width: 600px;
+  }
+}
+
 .dashboard-card {
   background-color: var(--card-bg);
   border-radius: var(--border-radius);
@@ -353,6 +411,67 @@ body {
   letter-spacing: 1px;
   margin-bottom: 1.5rem;
   color: #0b0c0c;
+}
+
+/* General card content spacing */
+.dashboard-card p {
+  margin-bottom: 0.75rem;
+}
+
+/* Ensure CTA buttons sit nicely in cards with spacing */
+.dashboard-card.irrigation-card,
+.dashboard-card.soil-ph-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* keep consistent vertical distribution */
+}
+
+.dashboard-card.irrigation-card .cta-button,
+.dashboard-card.soil-ph-card .cta-button {
+  margin-top: auto; /* push button to bottom consistently */
+  align-self: flex-start;
+}
+
+/* NDVI card explicit white background */
+.dashboard-card.irrigation-card {
+  background-color: #ffffff;
+}
+
+/* NDVI info section in irrigation card */
+.ndvi-info {
+  margin-top: 0.5rem;
+}
+
+.ndvi-info h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 0.5rem;
+}
+
+.ndvi-value-box {
+  background: #ffffff; /* White background for NDVI values */
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ndvi-value-label {
+  color: #607d8b;
+  font-weight: 600;
+}
+
+.ndvi-value {
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+/* Add a touch of spacing above the ML center row */
+.ml-center-row {
+  margin-top: 1rem;
 }
 
 /* Weather Insights Card */
@@ -546,7 +665,7 @@ body {
 .Homepage-feature-card h2{
   padding-bottom: 4rem;
   font-size: 2.4rem;
-  color: var(--primary-dark);
+  color: var(--primary-color); /* make header greener per request */
 }
 
 .features-grid {

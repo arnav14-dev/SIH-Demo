@@ -55,11 +55,12 @@
 .file-upload-label {
   display: inline-block;
   padding: 1rem 2rem;
-  background: linear-gradient(45deg, #667eea, #764ba2);
-  color: white;
+  background: #e0e0e0; /* light grey */
+  color: #333;
+  border: 1px solid #cfcfcf;
   border-radius: 10px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: var(--transition);
   font-weight: 600;
   text-align: center;
   min-width: 200px;
@@ -67,7 +68,9 @@
 
 .file-upload-label:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  background: #f0f0f0;
+  border-color: #d5d5d5;
+  box-shadow: none;
 }
 
 .image-preview {
