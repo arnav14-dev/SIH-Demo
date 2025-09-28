@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faShoppingCart, faUser, faEnvelope, faPhone, faRupeeSign, faWeight } from '@fortawesome/free-solid-svg-icons';
-import biddingService from '../services/biddingService';
+import biddingService from '../stores/services/biddingService';
 
 const BidForm = ({ farmer, isOpen, onClose, onBidPlaced }) => {
   const [formData, setFormData] = useState({

@@ -398,6 +398,7 @@ body {
   box-shadow: var(--card-shadow);
   transition: var(--transition);
   overflow: hidden;
+  color :#000000; 
 }
 
 .dashboard-card:hover {
@@ -424,6 +425,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between; /* keep consistent vertical distribution */
+  background-color: #ffffff;
 }
 
 .dashboard-card.irrigation-card .cta-button,
@@ -432,10 +434,7 @@ body {
   align-self: flex-start;
 }
 
-/* NDVI card explicit white background */
-.dashboard-card.irrigation-card {
-  background-color: #ffffff;
-}
+/* Remove NDVI card explicit white background override - let it use standard card-bg */
 
 /* NDVI info section in irrigation card */
 .ndvi-info {
@@ -450,13 +449,14 @@ body {
 }
 
 .ndvi-value-box {
-  background: #ffffff; /* White background for NDVI values */
+  background: #ffffff; /* Use standard card background */
   border: 1px solid #e0e0e0;
-  border-radius: 10px;
+  border-radius: var(--border-radius); /* Use standard border radius */
   padding: 0.75rem 1rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  box-shadow: var(--card-shadow); /* Add standard card shadow */
 }
 
 .ndvi-value-label {
@@ -495,19 +495,21 @@ body {
 .temperature {
   font-size: 3rem;
   font-weight: 600;
+  color: #263238; /* Added dark color for better readability */
 }
 
 .weather-details {
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
+  color: #000000;
 }
 
 .weather-detail {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #607d8b;
+  color: #000000; /* Changed to dark color for better readability */
 }
 
 .weather-detail svg {
@@ -517,6 +519,14 @@ body {
   display: flex;
   justify-content: space-around;
   align-items: center;
+}
+
+.forecast-day {
+  color: #263238; /* Ensure forecast text is dark for readability */
+}
+
+.day-name, .day-temp {
+  color: #263238; /* Ensure day names and temperatures are dark */
 }
 
 /* Irrigation Card */

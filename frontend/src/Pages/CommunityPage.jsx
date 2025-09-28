@@ -1,576 +1,447 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useChatStore } from "../stores/useChatStore.js";
-import "../Styles/CommunityPage.css";
+import "../Styles/CommunityPage.css"; // Ensure this path is correct
 import { Navbar } from "../components/navbar.jsx";
 import { io } from "socket.io-client";
 import { useAuthStore } from "../stores/useAuthStore.js";
 import { Footer } from "../components/footer.jsx";
 
+// Socket connection setup
 const socket = io("http://localhost:3000", {
   withCredentials: true,
-  autoConnect: false, // Disable autoConnect for manual control
-  reconnection: true, // Enable automatic reconnection
-  reconnectionAttempts: 3, // Retry up to 3 times
-  reconnectionDelay: 1000, // Delay between retries (1 second)
+  autoConnect: false,
+  reconnection: true,
+  reconnectionAttempts: 3,
+  reconnectionDelay: 1000,
 });
 
 export const CommunityPage = () => {
   const { authUser } = useAuthStore();
-  const { messages, sendMessage, getMessages, addMessage, isSendingMsg } =
-    useChatStore();
+  const { messages, sendMessage, getMessages, addMessage, isSendingMsg } = useChatStore();
+  
+  // UI State
   const [message, setMessage] = useState("");
-  const [isConnected, setIsConnected] = useState(false);
+  const [isConnected, setIsConnected] = useState(socket.connected);
   const [isLoading, setIsLoading] = useState(true);
   const [activeSection, setActiveSection] = useState('discussions');
   const [showPostModal, setShowPostModal] = useState(false);
-  const [newPost, setNewPost] = useState({ title: '', content: '', category: 'general' });
+  
+  // Filtering and Sorting State
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("newest");
+
+  // New Post Modal State
+  const [newPost, setNewPost] = useState({ 
+    title: '', 
+    content: '', 
+    category: 'general',
+    tags: []
+  });
+
   const messageBoxRef = useRef(null);
 
-  // Sample community data
-  const [communityPosts] = useState([
+  // --- MOCK DATA ---
+  const [communityPosts, setCommunityPosts] = useState([
     {
       id: 1,
-      author: {
-        name: "Rajesh Kumar",
-        avatar: "👨‍🌾",
-        location: "Punjab, India",
-        verified: true
-      },
-      title: "Best time to plant wheat this season?",
-      content: "Looking for advice on wheat planting timing. Weather seems unpredictable this year.",
-      category: "crops",
-      likes: 12,
-      comments: 8,
+      title: "Best practices for organic tomato farming this season",
+      content: "I've been experimenting with companion planting and natural pest control methods. The results have been amazing! Basil planted alongside tomatoes really helps with pest control and improves flavor.",
+      author: { name: "Rajesh Kumar", avatar: "🧑‍🌾", location: "Punjab, India", verified: true, badge: "Expert Farmer" },
       time: "2 hours ago",
-      trending: true,
-      nearby: true
+      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      category: "organic",
+      likes: 24, comments: 8, shares: 5,
+      tags: ["organic", "tomatoes", "pest-control"],
     },
     {
       id: 2,
-      author: {
-        name: "Priya Sharma",
-        avatar: "👩‍🌾",
-        location: "Maharashtra, India",
-        verified: true
-      },
-      title: "Organic pest control for tomatoes",
-      content: "Sharing my successful organic pest control methods that increased yield by 40%!",
-      category: "organic",
-      likes: 25,
-      comments: 15,
+      title: "Weather forecast shows heavy rains next week - crop protection tips needed",
+      content: "Monsoon season is approaching and my wheat crop is at a critical stage. Looking for effective ways to protect against waterlogging and potential fungal diseases.",
+      author: { name: "Priya Sharma", avatar: "👩‍🌾", location: "Haryana, India", verified: true, badge: "Weather Expert" },
       time: "4 hours ago",
-      trending: true,
-      nearby: false
+      createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+      category: "weather",
+      likes: 18, comments: 12, shares: 3,
+      tags: ["weather", "monsoon", "wheat"],
     },
     {
       id: 3,
-      author: {
-        name: "Amit Patel",
-        avatar: "👨‍🌾",
-        location: "Gujarat, India",
-        verified: false
-      },
-      title: "Weather forecast for this week",
-      content: "Heavy rains expected. Farmers in my area are preparing for waterlogging prevention.",
-      category: "weather",
-      likes: 8,
-      comments: 5,
+      title: "Successfully increased yield by 40% using precision farming techniques",
+      content: "After implementing IoT sensors and data-driven irrigation, my cotton yield has improved significantly. Happy to share my experience and learnings with the community.",
+      author: { name: "Arjun Singh", avatar: "👨‍🌾", location: "Gujarat, India", verified: true, badge: "Tech Pioneer" },
       time: "6 hours ago",
-      trending: false,
-      nearby: true
-    }
+      createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+      category: "technology",
+      likes: 45, comments: 20, shares: 15,
+      tags: ["iot", "cotton", "yield-improvement"],
+    },
   ]);
 
   const [trendingTopics] = useState([
-    { name: "Wheat Planting", posts: 45, icon: "🌾" },
-    { name: "Organic Farming", posts: 32, icon: "🌱" },
-    { name: "Weather Updates", posts: 28, icon: "🌤️" },
-    { name: "Pest Control", posts: 24, icon: "🐛" }
+    { name: "Organic Farming", icon: "🌱", posts: 145 },
+    { name: "Weather Updates", icon: "🌦️", posts: 89 },
+    { name: "Market Prices", icon: "📈", posts: 67 },
+    { name: "Government Schemes", icon: "🏛️", posts: 43 },
   ]);
 
   const [nearbyFarmers] = useState([
-    { name: "Sunil Kumar", distance: "2 km", crop: "Rice", avatar: "👨‍🌾", online: true },
-    { name: "Meera Singh", distance: "5 km", crop: "Cotton", avatar: "👩‍🌾", online: true },
-    { name: "Vikram Joshi", distance: "8 km", crop: "Wheat", avatar: "👨‍🌾", online: false }
+    { name: "Ram Krishna", avatar: "🧑‍🌾", distance: "2.3 km", crop: "Rice", online: true },
+    { name: "Geeta Devi", avatar: "👩‍🌾", distance: "4.7 km", crop: "Wheat", online: false },
+    { name: "Suresh Patel", avatar: "👨‍🌾", distance: "6.1 km", crop: "Cotton", online: true },
   ]);
 
-  // Get the current user ID from localStorage or your auth context
-  const loggedInUserId = authUser?._id || "defaultUserId";
+  // Filter and Sort Posts
+  const filteredPosts = communityPosts
+    .filter(post => {
+      const query = searchQuery.toLowerCase();
+      return post.title.toLowerCase().includes(query) ||
+             post.content.toLowerCase().includes(query) ||
+             post.tags.some(tag => tag.toLowerCase().includes(query));
+    })
+    .sort((a, b) => {
+      switch (sortBy) {
+        case "popular": return b.likes - a.likes;
+        case "comments": return b.comments - a.comments;
+        case "newest": 
+        default: return new Date(b.createdAt) - new Date(a.createdAt);
+      }
+    });
 
-  // Initial load of messages and socket setup
+  const loggedInUserId = authUser?._id;
+
+  // Effect for Chat Initialization and Socket Management
   useEffect(() => {
     const initializeChat = async () => {
       try {
         setIsLoading(true);
-        
-        // Load existing messages
         await getMessages();
 
-        // Socket event handlers
-        const token = localStorage.getItem("token");
-        if (token) {
-          socket.auth = { token };
+        if (!socket.connected) {
+            const token = localStorage.getItem("token");
+            if (token) socket.auth = { token };
+            socket.connect();
         }
-        socket.connect();
 
-        socket.on("connect", () => {
-          console.log("Socket connected");
-          setIsConnected(true);
-        });
+        const onConnect = () => setIsConnected(true);
+        const onDisconnect = () => setIsConnected(false);
+        const onReceiveMessage = (newMsg) => addMessage(newMsg);
+        const onConnectError = (err) => console.error("Socket connection error:", err);
 
-        socket.on("disconnect", () => {
-          console.log("Socket disconnected");
-          setIsConnected(false);
-        });
+        socket.on("connect", onConnect);
+        socket.on("disconnect", onDisconnect);
+        socket.on("receiveMessage", onReceiveMessage);
+        socket.on("connect_error", onConnectError);
 
-        // Handle incoming messages - make sure this event name matches what your server emits
-        socket.on("receiveMessage", (newMsg) => {
-          addMessage(newMsg);
-        });
-
-        socket.on("connect_error", (error) => {
-          console.error("Socket connection error:", error);
-          setIsConnected(false);
-        });
-
+        return () => {
+          socket.off("connect", onConnect);
+          socket.off("disconnect", onDisconnect);
+          socket.off("receiveMessage", onReceiveMessage);
+          socket.off("connect_error", onConnectError);
+        };
       } catch (error) {
         console.error("Error initializing chat:", error);
       } finally {
         setIsLoading(false);
       }
     };
-
     initializeChat();
+  }, [getMessages, addMessage]);
 
-    // Cleanup on unmount
-    return () => {
-      socket.off("connect");
-      socket.off("disconnect");
-      socket.off("receiveMessage");
-      socket.off("connect_error");
-    };
-  }, [getMessages, addMessage, sendMessage]);
-
-  // Scroll to bottom when messages change
+  // Auto-scroll chat to the bottom
   useEffect(() => {
     if (messageBoxRef.current) {
       messageBoxRef.current.scrollTop = messageBoxRef.current.scrollHeight;
     }
   }, [messages]);
 
-  // Send message handler
+  // Send Message Handler
   const handleSendMessage = async () => {
     if (message.trim() && isConnected) {
       try {
-        // Prepare message data
         const msgData = {
           msg: message,
           userId: loggedInUserId,
           timestamp: new Date().toISOString(),
         };
-
-        // Send to backend through the store
-        // The backend will save to DB and broadcast to all clients including sender
         await sendMessage(msgData);
-        socket.emit("sendMessage",msgData);
-        getMessages();
-        // Clear input
+        socket.emit("sendMessage", msgData);
         setMessage("");
       } catch (error) {
-        console.error("Error in handleSendMessage:", error);
+        console.error("Error sending message:", error);
       }
     }
   };
 
-  // Handle enter key press
   const handleKeyPress = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault(); // Prevent default to avoid new line
+      e.preventDefault();
       handleSendMessage();
     }
   };
-
-  // Format timestamp
+  
   const formatTime = (timestamp) => {
     if (!timestamp) return "";
-    const date = new Date(timestamp);
-    return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   };
 
-  // Handle post creation
+  // Create Post Handler
   const handleCreatePost = () => {
     if (newPost.title && newPost.content) {
-      // Here you would typically send the post to your backend
-      console.log('Creating new post:', newPost);
+      const newPostObject = {
+        id: Date.now(),
+        title: newPost.title,
+        content: newPost.content,
+        author: { 
+            name: authUser?.username || "You", 
+            avatar: "🧑‍🌾", 
+            location: authUser?.location || "Your Location", 
+            verified: true, 
+            badge: "Community Member" 
+        },
+        time: "Just now",
+        createdAt: new Date().toISOString(),
+        category: newPost.category,
+        likes: 0, comments: 0, shares: 0,
+        tags: newPost.content.match(/#\w+/g)?.map(tag => tag.substring(1)) || [],
+      };
+      
+      setCommunityPosts([newPostObject, ...communityPosts]);
+
       setShowPostModal(false);
-      setNewPost({ title: '', content: '', category: 'general' });
+      setNewPost({ title: '', content: '', category: 'general', tags: [] });
     }
   };
-
-  // Handle like post
-  const handleLikePost = (postId) => {
-    console.log('Liking post:', postId);
-    // Here you would typically update the like count in your backend
-  };
-
-  // Handle follow farmer
-  const handleFollowFarmer = (farmerName) => {
-    console.log('Following farmer:', farmerName);
-    // Here you would typically update the follow status in your backend
-  };
-
-  // Show loading state
-  if (isLoading) {
-    return (
-      <>
-        <Navbar />
-        <div className="page-container">
-          <div className="community-page">
-            <header className="community-header">
-              <div className="header-content">
-                <div className="header-icon">🌾</div>
-                <h1>Farmer's Community</h1>
-                <p>Connect with fellow farmers and share your experiences</p>
-              </div>
-            </header>
-            <div className="loading-container">
-              <div className="loading-spinner"></div>
-              <p>Loading community chat...</p>
-            </div>
-          </div>
-        </div>
-        <Footer />
-      </>
-    );
-  }
 
   return (
     <>
       <Navbar />
-      <div className="page-container">
-        <div className="community-page">
-          {/* Hero Header */}
-          <header className="community-hero">
-            <div className="hero-content">
-              <div className="hero-icon">🌾</div>
-              <h1>Farmer's Community</h1>
-              <p>Connect, share, and grow with fellow farmers in your area</p>
-              <div className="hero-stats">
-                <div className="stat">
-                  <span className="stat-number">1,247</span>
-                  <span className="stat-label">Active Farmers</span>
-                </div>
-                <div className="stat">
-                  <span className="stat-number">89</span>
-                  <span className="stat-label">Online Now</span>
-                </div>
-                <div className="stat">
-                  <span className="stat-number">156</span>
-                  <span className="stat-label">Posts Today</span>
-                </div>
-              </div>
-            </div>
-          </header>
+      <div className="community-page-container">
+        <header className="community-hero-section">
+          <div className="hero-content">
+            <h1>Farmer's Community Hub</h1>
+            <p>Connect, Share, and Grow with a network of passionate farmers.</p>
+          </div>
+        </header>
 
-          {/* Navigation Tabs */}
-          <nav className="community-nav">
-            <button 
-              className={`nav-btn ${activeSection === 'discussions' ? 'active' : ''}`}
-              onClick={() => setActiveSection('discussions')}
-            >
-              💬 Discussions
-            </button>
-            <button 
-              className={`nav-btn ${activeSection === 'questions' ? 'active' : ''}`}
-              onClick={() => setActiveSection('questions')}
-            >
-              ❓ Questions
-            </button>
-            <button 
-              className={`nav-btn ${activeSection === 'chat' ? 'active' : ''}`}
-              onClick={() => setActiveSection('chat')}
-            >
-              💭 Live Chat
-            </button>
-          </nav>
-
-          <div className="community-content">
-            {/* Main Content Area */}
-            <main className="main-content">
-              {activeSection === 'discussions' && (
-                <section className="discussions-section">
-                  <div className="section-header">
-                    <h2>Community Discussions</h2>
-                    <button 
-                      className="post-btn"
-                      onClick={() => setShowPostModal(true)}
-                    >
-                      <span className="btn-icon">✍️</span>
-                      Create Post
+        <div className="community-body">
+            <nav className="community-nav-slider">
+                <div className="nav-tabs">
+                    <button onClick={() => setActiveSection('discussions')} className={activeSection === 'discussions' ? 'active' : ''}>
+                        💬 Discussions
                     </button>
-                  </div>
+                    <button onClick={() => setActiveSection('questions')} className={activeSection === 'questions' ? 'active' : ''}>
+                        ❓ Q&A
+                    </button>
+                    <button onClick={() => setActiveSection('chat')} className={activeSection === 'chat' ? 'active' : ''}>
+                        🎙️ Live Chat
+                    </button>
+                </div>
+            </nav>
 
-                  <div className="posts-grid">
-                    {communityPosts.map((post) => (
-                      <article key={post.id} className={`post-card ${post.trending ? 'trending' : ''} ${post.nearby ? 'nearby' : ''}`}>
-                        {post.trending && <div className="trending-badge">🔥 Trending</div>}
-                        {post.nearby && <div className="nearby-badge">📍 Nearby</div>}
-                        
-                        <div className="post-header">
-                          <div className="author-info">
-                            <div className="author-avatar">{post.author.avatar}</div>
-                            <div className="author-details">
-                              <h4 className="author-name">
-                                {post.author.name}
-                                {post.author.verified && <span className="verified-badge">✓</span>}
-                              </h4>
-                              <p className="author-location">{post.author.location}</p>
+            <div className="community-main-content">
+                <main className="content-feed">
+                {activeSection === 'discussions' && (
+                  <section className="discussions-section">
+                    <div className="feed-header">
+                        <div className="search-filter-bar">
+                            <div className="search-container">
+                                <span className="search-icon">🔍</span>
+                                <input
+                                    type="text"
+                                    className="search-input"
+                                    placeholder="Search posts..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
                             </div>
-                          </div>
-                          <div className="post-meta">
-                            <span className="post-time">{post.time}</span>
-                            <span className={`post-category ${post.category}`}>{post.category}</span>
-                          </div>
-                        </div>
-
-                        <div className="post-content">
-                          <h3 className="post-title">{post.title}</h3>
-                          <p className="post-text">{post.content}</p>
-                        </div>
-
-                        <div className="post-actions">
-                          <button 
-                            className="action-btn like-btn"
-                            onClick={() => handleLikePost(post.id)}
-                          >
-                            <span className="action-icon">👍</span>
-                            <span className="action-count">{post.likes}</span>
-                          </button>
-                          <button className="action-btn comment-btn">
-                            <span className="action-icon">💬</span>
-                            <span className="action-count">{post.comments}</span>
-                          </button>
-                          <button className="action-btn share-btn">
-                            <span className="action-icon">📤</span>
-                            <span>Share</span>
-                          </button>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {activeSection === 'questions' && (
-                <section className="questions-section">
-                  <div className="section-header">
-                    <h2>Ask & Answer</h2>
-                    <button 
-                      className="post-btn"
-                      onClick={() => setShowPostModal(true)}
-                    >
-                      <span className="btn-icon">❓</span>
-                      Ask Question
-                    </button>
-                  </div>
-                  <div className="questions-grid">
-                    {/* Questions content would go here */}
-                    <div className="empty-state">
-                      <div className="empty-icon">❓</div>
-                      <h3>No questions yet</h3>
-                      <p>Be the first to ask a question to the community!</p>
-                    </div>
-                  </div>
-                </section>
-              )}
-
-              {activeSection === 'chat' && (
-                <section className="chat-section">
-                  <div className="chat-container">
-                    <div className="chat-header">
-                      <h3>Live Community Chat</h3>
-                      <div className={`connection-status ${isConnected ? 'connected' : 'disconnected'}`}>
-                        <span className="status-icon">{isConnected ? '🟢' : '🔴'}</span>
-                        <span className="status-text">{isConnected ? 'Connected' : 'Disconnected'}</span>
-                      </div>
-                    </div>
-
-                    <div className="message-box" ref={messageBoxRef}>
-                      {messages && messages.length > 0 ? (
-                        messages.map((msg, index) => {
-                          const isCurrentUser = msg.user?._id === loggedInUserId || msg.user === loggedInUserId;
-                          return (
-                            <article
-                              key={msg._id || index}
-                              className={`message-wrapper ${isCurrentUser ? "sent-wrapper" : "received-wrapper"}`}
+                             <select
+                                className="filter-dropdown"
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value)}
                             >
-                              <div className={`message ${isCurrentUser ? "sent" : "received"}`}>
-                                {!isCurrentUser && msg.user?.username && (
-                                  <div className="message-username">
-                                    <span className="user-icon">👨‍🌾</span>
-                                    {msg.user.username}
-                                  </div>
-                                )}
-                                <div className="message-text">{msg.text}</div>
-                                <div className="message-time">
-                                  {formatTime(msg.createdAt || msg.timestamp)}
+                                <option value="newest">📅 Newest</option>
+                                <option value="popular">❤️ Popular</option>
+                                <option value="comments">💬 Most Discussed</option>
+                            </select>
+                        </div>
+                        <button className="create-post-btn" onClick={() => setShowPostModal(true)}>
+                            ✍️ Create Post
+                        </button>
+                    </div>
+
+                    <div className="posts-grid">
+                      {filteredPosts.length > 0 ? (
+                        filteredPosts.map((post) => (
+                          <article key={post.id} className="post-card">
+                            <div className="post-header">
+                              <div className="author-info">
+                                <div className="author-avatar">{post.author.avatar}</div>
+                                <div>
+                                  <span className="author-name">{post.author.name} {post.author.verified && <span title="Verified Farmer">✓</span>}</span>
+                                  <span className="post-meta">{post.author.location} · {post.time}</span>
                                 </div>
                               </div>
-                            </article>
-                          );
-                        })
+                              {post.author.badge && <span className="author-badge">{post.author.badge}</span>}
+                            </div>
+                            <div className="post-content">
+                              <h3 className="post-title">{post.title}</h3>
+                              <p className="post-text">{post.content}</p>
+                              <div className="post-tags">
+                                {post.tags.map((tag, i) => <span key={i} className="post-tag">#{tag}</span>)}
+                              </div>
+                            </div>
+                            <div className="post-footer">
+                                <div className="post-actions">
+                                    <button className="action-btn">👍 <span className="action-count">{post.likes}</span></button>
+                                    <button className="action-btn">💬 <span className="action-count">{post.comments}</span></button>
+                                    <button className="action-btn">📤 <span className="action-count">{post.shares}</span></button>
+                                </div>
+                            </div>
+                          </article>
+                        ))
                       ) : (
-                        <div className="no-messages">
-                          <div className="no-messages-icon">🌱</div>
-                          <h3>Welcome to the Community!</h3>
-                          <p>Start the conversation with your farming community!</p>
+                        <div className="empty-state">
+                          <h3>No Posts Found</h3>
+                          <p>Try adjusting your search or filters.</p>
                         </div>
                       )}
                     </div>
-
-                    <div className="input-container">
-                      <div className="input-wrapper">
-                        <textarea
-                          value={message}
-                          onChange={(e) => setMessage(e.target.value)}
-                          onKeyPress={handleKeyPress}
-                          placeholder="Share your farming experience..."
-                          className="message-input"
-                          rows={1}
-                          disabled={isSendingMsg || !isConnected}
-                        />
-                        <button
-                          onClick={handleSendMessage}
-                          className="send-button"
-                          disabled={!message.trim() || !isConnected || isSendingMsg}
-                        >
-                          <span className="button-icon">📤</span>
-                          <span className="button-text">
-                            {isSendingMsg ? "Sending..." : "Send"}
-                          </span>
-                        </button>
-                      </div>
+                  </section>
+                )}
+                
+                {activeSection === 'questions' && (
+                    <div className="empty-state">
+                        <h3>Q&A Coming Soon!</h3>
+                        <p>A dedicated space to ask questions and get expert answers is on the way.</p>
                     </div>
-                  </div>
-                </section>
-              )}
-            </main>
+                )}
+                
+                {activeSection === 'chat' && (
+                    <section className="chat-section">
+                        <div className="chat-header">
+                            <h3>Live Community Chat</h3>
+                            <div className={`connection-status ${isConnected ? 'connected' : 'disconnected'}`}>
+                                {isConnected ? 'Connected' : 'Disconnected'}
+                            </div>
+                        </div>
+                        <div className="message-box" ref={messageBoxRef}>
+                            {isLoading ? (
+                                <p>Loading messages...</p>
+                            ) : messages && messages.length > 0 ? (
+                                messages.map((msg, index) => {
+                                const isCurrentUser = msg.user?._id === loggedInUserId || msg.user === loggedInUserId;
+                                return (
+                                    <div key={msg._id || index} className={`message-wrapper ${isCurrentUser ? "sent" : "received"}`}>
+                                    <div className="message-content">
+                                        {!isCurrentUser && <div className="message-username">{msg.user?.username || 'Farmer'}</div>}
+                                        <div className="message-text">{msg.text}</div>
+                                        <div className="message-time">{formatTime(msg.createdAt || msg.timestamp)}</div>
+                                    </div>
+                                    </div>
+                                );
+                                })
+                            ) : (
+                                <div className="empty-state">
+                                <h3>Welcome to the Chat!</h3>
+                                <p>Start a conversation with fellow farmers.</p>
+                                </div>
+                            )}
+                        </div>
+                        <div className="chat-input-area">
+                            <textarea
+                                value={message}
+                                onChange={(e) => setMessage(e.target.value)}
+                                onKeyPress={handleKeyPress}
+                                placeholder="Type your message here..."
+                                className="message-input"
+                                rows={1}
+                                disabled={!isConnected}
+                            />
+                            <button onClick={handleSendMessage} className="send-button" disabled={!message.trim() || !isConnected || isSendingMsg}>
+                                {isSendingMsg ? "..." : "Send"}
+                            </button>
+                        </div>
+                    </section>
+                )}
+                </main>
 
-            {/* Sidebar */}
-            <aside className="community-sidebar">
-              {/* Trending Topics */}
-              <div className="sidebar-widget">
-                <h3 className="widget-title">🔥 Trending Topics</h3>
-                <div className="trending-list">
-                  {trendingTopics.map((topic, index) => (
-                    <div key={index} className="trending-item">
-                      <span className="topic-icon">{topic.icon}</span>
-                      <div className="topic-info">
-                        <span className="topic-name">{topic.name}</span>
-                        <span className="topic-posts">{topic.posts} posts</span>
-                      </div>
+                <aside className="community-sidebar">
+                    <div className="sidebar-widget">
+                        <h3 className="widget-title">🔥 Trending Topics</h3>
+                        <ul className="trending-list">
+                        {trendingTopics.map((topic, index) => (
+                            <li key={index} className="trending-item">
+                                <span className="topic-icon">{topic.icon}</span>
+                                <div className="topic-info">
+                                    <span className="topic-name">{topic.name}</span>
+                                    <span className="topic-posts">{topic.posts} posts</span>
+                                </div>
+                            </li>
+                        ))}
+                        </ul>
                     </div>
-                  ))}
-                </div>
+                    <div className="sidebar-widget">
+                        <h3 className="widget-title">📍 Nearby Farmers</h3>
+                        <ul className="farmers-list">
+                        {nearbyFarmers.map((farmer, index) => (
+                            <li key={index} className="farmer-card">
+                                <div className="farmer-avatar">
+                                    {farmer.avatar}
+                                    {farmer.online && <div className="online-indicator"></div>}
+                                </div>
+                                <div className="farmer-info">
+                                    <h4 className="farmer-name">{farmer.name}</h4>
+                                    <p className="farmer-details">{farmer.distance} away · {farmer.crop}</p>
+                                </div>
+                                <button className="follow-btn">Follow</button>
+                            </li>
+                        ))}
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        {showPostModal && (
+          <div className="modal-overlay" onClick={() => setShowPostModal(false)}>
+            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header">
+                <h3>Create a New Post</h3>
+                <button className="close-btn" onClick={() => setShowPostModal(false)}>✕</button>
               </div>
-
-              {/* Nearby Farmers */}
-              <div className="sidebar-widget">
-                <h3 className="widget-title">📍 Nearby Farmers</h3>
-                <div className="farmers-list">
-                  {nearbyFarmers.map((farmer, index) => (
-                    <div key={index} className="farmer-card">
-                      <div className="farmer-avatar">
-                        {farmer.avatar}
-                        {farmer.online && <div className="online-indicator"></div>}
-                      </div>
-                      <div className="farmer-info">
-                        <h4 className="farmer-name">{farmer.name}</h4>
-                        <p className="farmer-distance">{farmer.distance} away</p>
-                        <p className="farmer-crop">{farmer.crop} farmer</p>
-                      </div>
-                      <button 
-                        className="follow-btn"
-                        onClick={() => handleFollowFarmer(farmer.name)}
-                      >
-                        Follow
-                      </button>
-                    </div>
-                  ))}
-                </div>
+              <div className="modal-body">
+                <input
+                  type="text"
+                  placeholder="Post Title"
+                  className="modal-input"
+                  value={newPost.title}
+                  onChange={(e) => setNewPost({...newPost, title: e.target.value})}
+                />
+                <textarea
+                  placeholder="What's on your mind? Share your knowledge or ask a question..."
+                  className="modal-textarea"
+                  rows={6}
+                  value={newPost.content}
+                  onChange={(e) => setNewPost({...newPost, content: e.target.value})}
+                />
+                <select 
+                    className="modal-input"
+                    value={newPost.category}
+                    onChange={(e) => setNewPost({...newPost, category: e.target.value})}
+                >
+                    <option value="general">General</option>
+                    <option value="organic">Organic</option>
+                    <option value="weather">Weather</option>
+                    <option value="market">Market</option>
+                </select>
               </div>
-
-            </aside>
-          </div>
-
-          {/* Post Modal */}
-          {showPostModal && (
-            <div className="modal-overlay">
-              <div className="modal-content">
-                <div className="modal-header">
-                  <h3>Create New Post</h3>
-                  <button 
-                    className="close-btn"
-                    onClick={() => setShowPostModal(false)}
-                  >
-                    ✕
-                  </button>
-                </div>
-                <div className="modal-body">
-                  <div className="form-group">
-                    <label>Title</label>
-                    <input
-                      type="text"
-                      value={newPost.title}
-                      onChange={(e) => setNewPost({...newPost, title: e.target.value})}
-                      placeholder="What's your question or topic?"
-                      className="form-input"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label>Category</label>
-                    <select
-                      value={newPost.category}
-                      onChange={(e) => setNewPost({...newPost, category: e.target.value})}
-                      className="form-select"
-                    >
-                      <option value="general">General</option>
-                      <option value="crops">Crops</option>
-                      <option value="weather">Weather</option>
-                      <option value="organic">Organic Farming</option>
-                      <option value="pest">Pest Control</option>
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label>Content</label>
-                    <textarea
-                      value={newPost.content}
-                      onChange={(e) => setNewPost({...newPost, content: e.target.value})}
-                      placeholder="Share your experience, ask a question, or provide advice..."
-                      className="form-textarea"
-                      rows={4}
-                    />
-                  </div>
-                </div>
-                <div className="modal-footer">
-                  <button 
-                    className="cancel-btn"
-                    onClick={() => setShowPostModal(false)}
-                  >
-                    Cancel
-                  </button>
-                  <button 
-                    className="submit-btn"
-                    onClick={handleCreatePost}
-                    disabled={!newPost.title || !newPost.content}
-                  >
-                    Post to Community
-                  </button>
-                </div>
+              <div className="modal-footer">
+                <button className="modal-btn cancel" onClick={() => setShowPostModal(false)}>Cancel</button>
+                <button className="modal-btn submit" onClick={handleCreatePost} disabled={!newPost.title || !newPost.content}>Post</button>
               </div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       <Footer />
     </>

@@ -6,52 +6,92 @@ import {
     faInstagram,
     faYoutube,
   } from "@fortawesome/free-brands-svg-icons";
+import { useLanguage } from "../stores/useLanguage";
+
+const translations = {
+  Eng: {
+    quickLinks: "Quick Links",
+    home: "Home",
+    marketplace: "Marketplace",
+    community: "Community",
+    weatherIrrigation: "Weather & Irrigation",
+    pestDisease: "Pest & Disease Scan",
+    governmentSchemes: "Government Schemes",
+    contactSupport: "Contact & Support",
+    helpCenter: "Help Center",
+    whatsappSupport: "WhatsApp Support",
+    email: "Email: support@360agri.com",
+    call: "Call: 1234-5678-90",
+    connectWithUs: "Connect With Us",
+    allRightsReserved: "All rights reserved."
+  },
+  Mar: {
+    quickLinks: "द्रुत लिंक",
+    home: "मुख्यपृष्ठ",
+    marketplace: "बाजारपेठ",
+    community: "समुदाय",
+    weatherIrrigation: "हवामान आणि सिंचन",
+    pestDisease: "किडी आणि रोग स्कॅन",
+    governmentSchemes: "सरकारी योजना",
+    contactSupport: "संपर्क आणि सहाय्य",
+    helpCenter: "सहाय्य केंद्र",
+    whatsappSupport: "व्हाट्सअॅप सहाय्य",
+    email: "ईमेल: support@360agri.com",
+    call: "कॉल: 1234-5678-90",
+    connectWithUs: "आमच्याशी जुडा",
+    allRightsReserved: "सर्व हक्क राखीव आहेत."
+  }
+};
+
 export const Footer = () => {
+  const { language } = useLanguage();
+  const t = translations[language] || translations.Eng;
+
   return (
     <footer>
         <div className="footer-content">
           <div className="footer-section">
-            <h4>Quick Links</h4>
+            <h4>{t.quickLinks}</h4>
             <ul>
               <li>
-                <a href="#">Home</a>
+                <a href="#">{t.home}</a>
               </li>
               <li>
-                <a href="#">Marketplace</a>
+                <a href="#">{t.marketplace}</a>
               </li>
               <li>
-                <a href="#">Community</a>
+                <a href="#">{t.community}</a>
               </li>
               <li>
-                <a href="#">Weather & Irrigation</a>
+                <a href="#">{t.weatherIrrigation}</a>
               </li>
               <li>
-                <a href="#">Pest & Disease Scan</a>
+                <a href="#">{t.pestDisease}</a>
               </li>
               <li>
-                <a href="#">Government Schemes</a>
+                <a href="#">{t.governmentSchemes}</a>
               </li>
             </ul>
           </div>
           <div className="footer-section">
-            <h4>Contact & Support</h4>
+            <h4>{t.contactSupport}</h4>
             <ul>
               <li>
-                <a href="#">Help Center</a>
+                <a href="#">{t.helpCenter}</a>
               </li>
               <li>
-                <a href="#">WhatsApp Support</a>
+                <a href="#">{t.whatsappSupport}</a>
               </li>
               <li>
-                <a href="#">Email: support@360agri.com</a>
+                <a href="#">{t.email}</a>
               </li>
               <li>
-                <a href="#">Call: 1234-5678-90</a>
+                <a href="#">{t.call}</a>
               </li>
             </ul>
           </div>
           <div className="footer-section">
-            <h4>Connect With Us</h4>
+            <h4>{t.connectWithUs}</h4>
             <div className="social-links">
               <a href="#">
                 <FontAwesomeIcon icon={faFacebook} />
@@ -69,7 +109,7 @@ export const Footer = () => {
           </div>
         </div>
         <div className="Homepage-footer-bottom">
-          <p>&copy; {new Date().getFullYear()} 360° Agri Platform. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} 360° Agri Platform. {t.allRightsReserved}</p>
         </div>
       </footer>
   )

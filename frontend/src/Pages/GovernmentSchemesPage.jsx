@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { jsPDF } from 'jspdf';
+import { generateSchemePDF } from '../utils/pdfGenerator';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faSearch, 
@@ -23,26 +23,10 @@ const GovernmentSchemesPage = () => {
   const [selectedState, setSelectedState] = useState('all');
   const [downloading, setDownloading] = useState(false);
 
-  const handleDownloadApplication = async () => {
+  const handleDownloadApplication = async (scheme) => {
     try {
       setDownloading(true);
-      const response = await fetch('/scheme_overview.txt');
-      if (!response.ok) {
-        throw new Error('Failed to fetch scheme overview');
-      }
-      const text = await response.text();
-
-      const doc = new jsPDF();
-      const margin = 20;
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const usableWidth = pageWidth - margin * 2;
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(12);
-      const lines = doc.splitTextToSize(text, usableWidth);
-      doc.text(lines, margin, margin);
-
-      doc.save('scheme_overview.pdf');
+      await generateSchemePDF(scheme.id, scheme.title);
     } catch (error) {
       console.error('Download failed:', error);
       alert('Unable to download the application PDF. Please try again later.');
@@ -282,7 +266,11 @@ const GovernmentSchemesPage = () => {
                   </div>
 
                   <div className="scheme-actions">
-                    <button className="action-btn primary" onClick={handleDownloadApplication} disabled={downloading}>
+                    <button 
+                      className="action-btn primary" 
+                      onClick={() => handleDownloadApplication(scheme)} 
+                      disabled={downloading}
+                    >
                       <FontAwesomeIcon icon={faDownload} />
                       {downloading ? 'Downloading...' : 'Download Application'}
                     </button>

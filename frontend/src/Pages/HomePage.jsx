@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../Styles/Homepage.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -21,8 +21,6 @@ import { Navbar } from "../components/navbar";
 import { Toaster } from "react-hot-toast";
 import { Footer } from "../components/footer";
 import { useLanguage } from "../stores/useLanguage";
-import { useSensorStore } from "../stores/useSensorStore.js";
-import axios from "axios";
 import { MapContainer } from "../components/mapContainer.jsx";
 
 const translations = {
@@ -34,6 +32,23 @@ const translations = {
     cropSpecificPhGuide: "Crop-specific pH Guide",
     ourFeatures: "Our Features",
     irrigationStatus: "IRRIGATION STATUS",
+    // Card content translations
+    ndviValue: "NDVI value",
+    ndviDescription: "NDVI shows how healthy crops are by checking how much red and near-infrared light the plants reflect. Higher values (close to +1) mean greener, healthier fields, while low or negative values mean weak crops, dry soil, or no plants. Farmers use it to decide on watering, fertilizers, and to track crop growth.",
+    getNdviValue: "Get NDVI value of Your Field",
+    diseaseDetection: "🌱 Disease Detection",
+    diseaseDescription: "Upload plant images to identify diseases and get treatment recommendations",
+    detectPlantDiseases: "Detect Plant Diseases",
+    yieldPrediction: "📈 Yield Prediction",
+    yieldDescription: "Predict crop yields based on location, season, and crop type",
+    predictCropYield: "Predict Crop Yield",
+    soilAnalysis: "🧪 Soil Analysis",
+    soilDescription: "Analyze soil pH levels using litmus paper images",
+    analyzeSoilPh: "Analyze Soil pH",
+    // Weather details
+    humidity: "Humidity",
+    chanceOfRain: "Chance of Rain",
+    wind: "Wind",
     features: [
       {
         icon: faChartLine,
@@ -87,6 +102,23 @@ const translations = {
     cropSpecificPhGuide: "पीक-विशिष्ट पीएच मार्गदर्शक",
     ourFeatures: "आमच्या वैशिष्ट्ये",
     irrigationStatus: "सिंचन स्थिती",
+    // Card content translations
+    ndviValue: "NDVI मूल्य",
+    ndviDescription: "NDVI वनस्पती किती निरोगी आहेत हे दर्शविते. उच्च मूल्ये (१च्या जवळ) हरभरी, निरोगी शेते दर्शविते, तर कमी किंवा नकारात्मक मूल्ये कमकुवत पीक, कोरडी माती किंवा झाडे नसलेली जागा दर्शविते.",
+    getNdviValue: "आपल्या शेताचे NDVI मूल्य मिळवा",
+    diseaseDetection: "🌱 रोग शोधन",
+    diseaseDescription: "रोग ओळखण्यासाठी आणि उपचार शिफारशी मिळवण्यासाठी वनस्पतींच्या प्रतिमा अपलोड करा",
+    detectPlantDiseases: "वनस्पती रोग शोधा",
+    yieldPrediction: "📈 उत्पादन अंदाज",
+    yieldDescription: "स्थान, हंगाम आणि पिकाच्या प्रकारावर आधारित पीक उत्पादनाचा अंदाज लावा",
+    predictCropYield: "पीक उत्पादनाचा अंदाज लावा",
+    soilAnalysis: "🧪 माती विश्लेषण",
+    soilDescription: "लिटमस पेपर प्रतिमा वापरून माती pH पातळी विश्लेषण करा",
+    analyzeSoilPh: "माती pH विश्लेषण करा",
+    // Weather details
+    humidity: "आर्द्रता",
+    chanceOfRain: "पाऊसाची शक्यता",
+    wind: "वारा",
     features: [
       {
         icon: faChartLine,
@@ -99,7 +131,7 @@ const translations = {
         icon: faStore,
         title: "शेतकरी ते ग्राहक बाजारपेठ",
         description:
-          "मध्यस्थांशिवाय थेट ग्राहकांना आपला माल विकाल. चांगले दर मिळवा आणि खरेदीदारांशी संपर्क साधा.",
+          "मध्यस्थांशिवाय थेट ग्राहकांना आपला माल विका. चांगले दर मिळवा आणि खरेदीदारांशी संपर्क साधा.",
         ctaText: "बाजारपेठ तपासा",
       },
       {
@@ -245,16 +277,8 @@ const Homepage = ({ authUser }) => {
     forecast: [],
   });
 
-  const intervalRef = useRef(null);
-
   useEffect(() => {
     fetchWeatherData(authUser, setWeatherData, setIsLoading, setError);
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
   }, [authUser]);
 
   const setColor = (temp) => {
@@ -297,15 +321,15 @@ const Homepage = ({ authUser }) => {
               <div className="weather-details">
                 <div className="weather-detail">
                   <FontAwesomeIcon icon={faWater} />
-                  <span>{weatherData.humidity}% Humidity</span>
+                  <span>{weatherData.humidity}% {t.humidity}</span>
                 </div>
                 <div className="weather-detail">
                   <FontAwesomeIcon icon={faUmbrella} />
-                  <span>{weatherData.precipitation}% Chance of Rain</span>
+                  <span>{weatherData.precipitation}% {t.chanceOfRain}</span>
                 </div>
                 <div className="weather-detail">
                   <FontAwesomeIcon icon={faInfoCircle} />
-                  <span>Wind: {weatherData.windSpeed} km/h</span>
+                  <span>{t.wind}: {weatherData.windSpeed} km/h</span>
                 </div>
               </div>
               {weatherData.forecast && weatherData.forecast.length > 0 && (
@@ -328,35 +352,35 @@ const Homepage = ({ authUser }) => {
             onClick={() => navigate("/map")}
             style={{ cursor: "pointer" }}
           >
-            <h3>NDVI value</h3>
-            <p>NDVI shows how healthy crops are by checking how much red and near-infrared light the plants reflect. Higher values (close to +1) mean greener, healthier fields, while low or negative values mean weak crops, dry soil, or no plants. Farmers use it to decide on watering, fertilizers, and to track crop growth.</p>
-            <button type="submit" className="cta-button">Get NDVI value of Your Field</button>
+            <h3>{t.ndviValue}</h3>
+            <p>{t.ndviDescription}</p>
+            <button type="submit" className="cta-button">{t.getNdviValue}</button>
           </div>
 
           {/* ML Prediction Cards */}
           <div className="dashboard-card soil-ph-card">
-            <h3>🌱 Disease Detection</h3>
-            <p>Upload plant images to identify diseases and get treatment recommendations</p>
+            <h3>{t.diseaseDetection}</h3>
+            <p>{t.diseaseDescription}</p>
             <button className="cta-button" onClick={() => window.location.href = '/disease-detection'}>
-              Detect Plant Diseases
+              {t.detectPlantDiseases}
             </button>
           </div>
 
           {/* Centered row for Yield Prediction and Soil Analysis */}
           <div className="ml-center-row">
             <div className="dashboard-card soil-ph-card">
-              <h3>📈 Yield Prediction</h3>
-              <p>Predict crop yields based on location, season, and crop type</p>
+              <h3>{t.yieldPrediction}</h3>
+              <p>{t.yieldDescription}</p>
               <button className="cta-button" onClick={() => window.location.href = '/yield-prediction'}>
-                Predict Crop Yield
+                {t.predictCropYield}
               </button>
             </div>
             
             <div className="dashboard-card soil-ph-card">
-              <h3>🧪 Soil Analysis</h3>
-              <p>Analyze soil pH levels using litmus paper images</p>
+              <h3>{t.soilAnalysis}</h3>
+              <p>{t.soilDescription}</p>
               <button className="cta-button" onClick={() => window.location.href = '/soil-ph'}>
-                Analyze Soil pH
+                {t.analyzeSoilPh}
               </button>
             </div>
           </div>
