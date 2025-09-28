@@ -37,7 +37,6 @@ export const generateSchemePDF = async (schemeId, schemeTitle) => {
     const pageHeight = doc.internal.pageSize.getHeight();
     const margin = 20;
     const usableWidth = pageWidth - margin * 2;
-    const usableHeight = pageHeight - margin * 2;
     const lineHeight = 6;
     let currentY = margin;
 
