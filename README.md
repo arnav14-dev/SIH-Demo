@@ -1,222 +1,93 @@
-# Smart India Hackathon - Agricultural Technology Platform
+# 🌾 360° Agri: A Complete Digital Ecosystem for the Modern Farmer
 
-A comprehensive agricultural technology platform built for the Smart India Hackathon, featuring machine learning predictions, marketplace functionality, and community features.
+## 💡 Overview
+**360° Agri** is an end-to-end digital solution developed for the **Smart India Hackathon (SIH)** to empower farmers by providing actionable, data-driven insights, ensuring crop health, and facilitating direct market access.  
+Our goal is to cover every aspect of the farming cycle—from **pre-sowing analysis to post-harvest sales**—in a single, user-friendly platform.
 
-## Project Structure
+---
 
-```
-SIH-Demo/
-├── backend/                    # Node.js/Express API server
-│   ├── src/
-│   │   ├── controllers/        # API route handlers
-│   │   ├── models/            # Database models
-│   │   ├── routes/            # API routes
-│   │   ├── middleware/        # Authentication middleware
-│   │   └── lib/               # Database and utility functions
-│   ├── package.json
-│   └── .env                   # Environment variables (create this)
-│
-├── frontend/                   # Main React application
-│   ├── src/
-│   │   ├── Pages/             # Application pages
-│   │   ├── components/        # Reusable UI components
-│   │   ├── stores/            # Zustand state management
-│   │   ├── services/          # API services
-│   │   ├── Styles/            # CSS styles
-│   │   └── utils/             # Utility functions
-│   └── package.json
-│
-├── ml_service/                # Python ML services
-│   ├── app_disease_api.py     # Disease detection API
-│   ├── model/                 # Pre-trained ML models
-│   ├── venv/                  # Python virtual environment
-│   └── test_model_*.py        # Model testing scripts
-│
-├── chatbot/                   # AI chatbot functionality
-│   ├── chat.py               # Python chatbot backend
-│   └── Chatpage.jsx          # React chatbot interface
-│
-├── NDVIBackend/              # NDVI data processing service
-│   ├── server.js             # NDVI API server
-│   ├── service_account.json  # Google Cloud credentials (mock file included)
-│   └── package.json
-│
-├── database_automation/      # Database seeding scripts
-│   └── insert_diseases.py    # Disease data insertion
-│
-└── assets/                   # Project assets
-    ├── images/               # Image files
-    └── docs/                 # Documentation
-```
+## ✨ Key Features
 
-## Frontend Applications
+### 1. AI-Powered Advisory & Planning
+Leveraging **machine learning** and **satellite data**, these features help farmers make optimal decisions before and during the growing season.
 
-### Main Application (`/frontend/`)
-- **Purpose**: Complete agricultural platform with all features integrated
-- **Features**: User authentication, marketplace, community chat, NDVI mapping, sensor data, ML predictions
-- **ML Features**: Disease detection, yield prediction, soil pH analysis
-- **Tech Stack**: React 19, Vite, Zustand, React Router
+- **Yield Prediction & Smart Recommendations**  
+  Get AI-powered predictions of expected crop yields based on historical data.  
+  The system recommends the best crops to plant for your specific **land, climate, and soil conditions**.
 
-## Features
+- **NDVI Value Analysis**  
+  Instantly check the **Normalized Difference Vegetation Index (NDVI)** for your field to assess crop health by measuring light reflection, helping farmers make precise decisions on irrigation, fertilizer use, and growth monitoring.
 
-### 🌱 Agricultural Predictions
-- **Disease Detection**: Upload plant images for disease identification
-- **Yield Prediction**: Predict crop yields based on various parameters
-- **Soil pH Analysis**: Analyze soil health and pH levels
+- **Soil Analysis**  
+  Analyze soil health directly from your phone by uploading images of **litmus paper** used in the field to determine soil **pH levels**.
 
-### 🛒 Marketplace
-- Product listings and bidding system
-- Shopping cart functionality
-- User reviews and ratings
+---
 
-### 🗺️ Mapping & NDVI
-- Interactive maps with NDVI data
-- Satellite imagery analysis
-- Geographic data visualization
+### 2. Crop Health & Diagnostics
+Tools designed for **early detection** and **rapid response** to protect crops from damage.
 
-### 💬 Community Features
-- AI-powered chatbot
-- Community discussions
-- User profiles and authentication
+- **Pest & Disease Detection**  
+  Upload images of affected crops to instantly identify **pests and diseases** using computer vision.  
+  Receive immediate and specific **treatment recommendations**.
 
-## Technology Stack
+- **Smart Irrigation, Fertilizer & Weather Insights**  
+  Monitor critical environmental factors:
+  - Soil Moisture Monitoring (for smart irrigation advice)  
+  - Fertilizer Recommendations based on nutrient needs  
+  - Real-time and 5-day Weather Forecasts to plan farming activities efficiently
 
-- **Frontend**: React 19, Vite, Zustand, React Router
-- **Backend**: Node.js, Express.js, MongoDB
-- **ML/AI**: Python, Flask, PyTorch, scikit-learn
-- **Maps**: Google Maps API, NDVI processing
-- **State Management**: Zustand
-- **Styling**: CSS3, Responsive Design
+---
 
-## Getting Started
+### 3. Market Access & Economic Empowerment
+A dedicated module to eliminate middlemen and ensure **better returns** for farmers.
 
-### Prerequisites
-- Node.js (v18+)
-- Python (v3.8+)
-- MongoDB (running locally or MongoDB Atlas)
+- **Farmer-to-Consumer (F2C) Marketplace**  
+  A platform that enables farmers to **sell produce directly** to consumers and bulk buyers, ensuring transparency and fair pricing.
 
-### Installation
+- **Government Schemes Portal**  
+  Access information and updates on relevant **government schemes** directly through the application.
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd SIH-Demo
-   ```
+---
 
-2. **Backend Setup**
-   ```bash
-   cd backend
-   npm install
-   
-   # Create .env file with the following content:
-   echo "JWT_TOKEN=your_jwt_secret_key_here_change_this_in_production
-   CLIENT_URL=http://localhost:5173
-   PORT=3000" > .env
-   
-   npm run dev
-   ```
+### 4. Accessibility & Community
+Designed for inclusivity and collaboration, ensuring every farmer can benefit regardless of language or literacy level.
 
-3. **Frontend Setup**
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
+- **Multilingual Voice & Chat Support**  
+  Ask questions and receive instant answers in your **preferred local language** via both voice and text chat, making the AI advisory service accessible to all.
 
-4. **ML Service Setup**
-   ```bash
-   cd ml_service
-   source venv/bin/activate  # Activate virtual environment
-   pip install flask flask-cors torch torchvision pillow numpy
-   python app_disease_api.py
-   ```
+- **Community & Farmer Network**  
+  Participate in discussions, share knowledge, ask farming questions, and learn from **experienced agriculturists and peers**.
 
-5. **NDVI Backend Setup**
-   ```bash
-   cd NDVIBackend
-   npm install
-   npm start
-   ```
+---
 
-## Environment Variables
+## 🛠️ Tech Stack & Dependencies
 
-Create a `.env` file in the `backend/` directory with the following variables:
+| **Category** | **Technology / Tool** | **Purpose** |
+|---------------|-----------------------|--------------|
+| **Frontend** | React.js / Vite / Tailwind CSS | User Interface and interaction |
+| **Backend** | Node.js / Express.js | API services and core logic |
+| **AI/ML** | TensorFlow / PyTorch / Scikit-learn | Yield Prediction, Disease Detection, Voice & Chat Support |
+| **Database** | MongoDB / Firebase | Data storage for marketplace, community, and user profiles |
+| **APIs Used** | Google Gemini API, OpenWeatherMap API, Satellite NDVI API | Real-time data and external services |
 
-```env
-JWT_TOKEN=your_jwt_secret_key_here_change_this_in_production
-CLIENT_URL=http://localhost:5173
-PORT=3000
-```
+---
 
-**Important**: Change the `JWT_TOKEN` to a secure secret key in production environments.
+## 📸 Screenshots 
+<img src="./screenshots/LandingPage1.png" /> 
+<img src="./screenshots/LandingPage2.png" /> 
 
-## API Endpoints
+---
+## 🤝 Contributors
 
-- **Backend API**: `http://localhost:3000`
-- **ML Disease Detection**: `http://localhost:5003`
-- **NDVI Service**: `http://localhost:3001`
+| **S. No.** | **Name** | **GitHub Profile** | **Role** |
+|------------|----------|------------------|----------|
+| 1 | Arnav Kumar | [GitHub](https://github.com/arnav14-dev) | Frontend & Backend |
+| 2 | Nirmit Gavate | [GitHub](https://github.com/NirmitGavate) | ML/DL Models & Backend |
+| 3 | Khush Jain | [GitHub](https://github.com/KhushJ-17) | Multilingual Chatbot & Database |
+| 4 | Gaurang Patil | [GitHub](https://github.com/patilgaurang9) | ML/DL Models & Backend |
+| 5 | Kudrat Verma | [GitHub](https://github.com/KudratV) | Frontend |
+| 6 | Maurya Ghogare | [GitHub](https://github.com/MauryaGhogare) | Frontend & Backend Integration |
 
-## Frontend Routes
 
-- **Home**: `/`
-- **Marketplace**: `/marketplace`
-- **Community**: `/community`
-- **Disease Detection**: `/disease-detection`
-- **Yield Prediction**: `/yield-prediction`
-- **Soil Analysis**: `/soil-ph`
-- **Map**: `/map`
-- **Profile**: `/profile`
 
-## Running All Services
 
-To run the complete application, open 4 terminal windows and run:
-
-**Terminal 1 - Backend:**
-```bash
-cd backend
-npm run dev
-```
-
-**Terminal 2 - Frontend:**
-```bash
-cd frontend
-npm run dev
-```
-
-**Terminal 3 - ML Service:**
-```bash
-cd ml_service
-source venv/bin/activate
-python app_disease_api.py
-```
-
-**Terminal 4 - NDVI Service:**
-```bash
-cd NDVIBackend
-npm start
-```
-
-## Testing the Services
-
-1. **Test Backend**: Visit `http://localhost:3000`
-2. **Test Frontend**: Visit `http://localhost:5173`
-3. **Test ML Service**: Visit `http://localhost:5003`
-4. **Test NDVI Service**: Visit `http://localhost:3001/ndvi?lat=28.6139&lng=77.2090`
-
-## Notes
-
-- The ML service uses a mock model for demonstration purposes
-- The NDVI service runs in mock mode (simulated data) for development
-- MongoDB connection is required for full backend functionality
-- All services are configured to run on different ports to avoid conflicts
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
-
-## License
-
-This project is developed for the Smart India Hackathon.
